@@ -142,7 +142,7 @@ def plan(args):
 
 def ingest(args):
     """Batch responses -> traces, keeping only code that passes the tests here."""
-    from run_eval import extract_code, run_tests, SYSTEM
+    from run_eval import extract_code, run_tests, SYSTEM, tests_of
     probs, holdout = problem_index()
     src = Path(args.ingest)
     traces = src.with_name(f"traces-{src.stem}.jsonl")
@@ -179,7 +179,7 @@ def ingest(args):
                 outcomes[cid] = "NO_CODE"
                 continue
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
-                status, detail = run_tests(wd, code, prob["tests"])
+                status, detail = run_tests(wd, code, tests_of(prob))
             if status != "PASS":
                 outcomes[cid] = f"FAIL:{status}"
                 continue

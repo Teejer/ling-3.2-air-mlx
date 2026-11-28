@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from problems import PROBLEMS  # noqa: E402
-from run_eval import run_tests  # noqa: E402
+from run_eval import run_tests, tests_of  # noqa: E402
 
 REF_SRC = (Path(__file__).parent / "references.py").read_text()
 
@@ -20,7 +20,7 @@ for prob in PROBLEMS:
     if prob.get("tier", 1) < 2 and not prob.get("intaked"):
         continue
     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
-        status, detail = run_tests(wd, REF_SRC, prob["tests"])
+        status, detail = run_tests(wd, REF_SRC, tests_of(prob))
     ok = status == "PASS"
     fail += not ok
     print(f"{prob['id']:<18} {'OK' if ok else 'BROKEN: ' + status} {'' if ok else detail[:300]}")

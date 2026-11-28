@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from problems import PROBLEMS  # noqa: E402
-from run_eval import SYSTEM, extract_code, loaded_model, post, run_tests  # noqa: E402
+from run_eval import SYSTEM, extract_code, loaded_model, post, run_tests, tests_of  # noqa: E402
 
 
 def main():
@@ -77,7 +77,7 @@ def main():
         if code_in:
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                 status, _ = run_tests(wd, extract_code(content) or extract_code(think),
-                                      prob["tests"])
+                                      tests_of(prob))
         rows.append(dict(id=prob["id"], finish=finish, status=status,
                          completion=usage.get("completion_tokens"),
                          reason_chars=len(think), content_chars=len(content),

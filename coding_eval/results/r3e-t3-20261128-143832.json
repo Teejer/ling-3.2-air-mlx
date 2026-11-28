@@ -1,0 +1,3131 @@
+{
+  "model": "Ling-3.2-air-MLX-mixed-4-8bit-r3e",
+  "base_url": "http://127.0.0.1:11250",
+  "temperature": 0.3,
+  "max_tokens": 1400,
+  "extra": {},
+  "passed": 271,
+  "total": 312,
+  "results": [
+    {
+      "id": "merge_intervals",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "merge_intervals",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "merge_intervals",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "top_k_words",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 78,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "top_k_words",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 78,
+      "seconds": 1.0,
+      "detail": ""
+    },
+    {
+      "id": "top_k_words",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 49,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "balanced",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 120,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "balanced",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 87,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "balanced",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 87,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "rle",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 215,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "rle",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 204,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "rle",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 204,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "flatten",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "flatten",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "flatten",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "closest_sum_pair",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 114,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "closest_sum_pair",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 102,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "closest_sum_pair",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 114,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "roman",
+      "rep": 0,
+      "tier": 1,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 130,
+      "seconds": 1.8,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert roman_to_int(\"III\") == 3\\nassert roman_to_int(\"LVIII\") == 58\\nassert roman_to_int(\"MCMXCIV\") == 1994\\nassert roman_to_int(\"XL\") == 40\\nassert roman_to_int(\"MMXXVI\") == 2026\\n', ns)\n  File \"<string>\", line 4, in <module>\nAssertionError\n--code-head--\ndef roman_to_int(s):\n    values = {'I': 1, 'V': 5, 'X': 0, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i, ch in enumerate(s):\n        v = values[ch]\n        if i + 1 < len(s) and v < values[s[i + 1]]:\n            total -= v\n        else:\n            total += v\n    return total"
+    },
+    {
+      "id": "roman",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 194,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "roman",
+      "rep": 2,
+      "tier": 1,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 128,
+      "seconds": 1.6,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert roman_to_int(\"III\") == 3\\nassert roman_to_int(\"LVIII\") == 58\\nassert roman_to_int(\"MCMXCIV\") == 1994\\nassert roman_to_int(\"XL\") == 40\\nassert roman_to_int(\"MMXXVI\") == 2026\\n', ns)\n  File \"<string>\", line 4, in <module>\nAssertionError\n--code-head--\ndef roman_to_int(s):\n    values = {'I': 1, 'V': 5, 'X': 0, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    prev = 0\n    for ch in s:\n        val = values[ch]\n        if prev < val:\n            total += val - 2 * prev\n        else:\n            total += val\n        prev = val\n    return total"
+    },
+    {
+      "id": "lru",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "lru",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "lru",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "csv_line",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 213,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "csv_line",
+      "rep": 1,
+      "tier": 1,
+      "status": "NO_OUTPUT",
+      "ok": false,
+      "completion_tokens": 229,
+      "seconds": 2.7,
+      "detail": "\n--code-head--\ndef parse_csv(line, delim=','):\n    fields = []\n    buf = []\n    i = 0\n    n = len(line)\n    in_quotes = False\n    field_start = True\n    while i < n:\n        c = line[i]\n        if in_quotes:\n            if c == '\"':\n                if i + 1 < n and line[i + 1] == '\"':\n                    buf.append('\"')\n                    i += 2\n                else:\n                    in_quotes = False\n      "
+    },
+    {
+      "id": "csv_line",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 217,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "rotated_search",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 165,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "rotated_search",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 285,
+      "seconds": 3.4,
+      "detail": ""
+    },
+    {
+      "id": "rotated_search",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 285,
+      "seconds": 3.4,
+      "detail": ""
+    },
+    {
+      "id": "rotate_matrix",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 28,
+      "seconds": 0.5,
+      "detail": ""
+    },
+    {
+      "id": "rotate_matrix",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 28,
+      "seconds": 0.4,
+      "detail": ""
+    },
+    {
+      "id": "rotate_matrix",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 28,
+      "seconds": 0.4,
+      "detail": ""
+    },
+    {
+      "id": "palindrome_sub",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 245,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "palindrome_sub",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 207,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "palindrome_sub",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 275,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "retry_decorator",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 84,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "retry_decorator",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 84,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "retry_decorator",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 84,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "anagrams",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.8,
+      "detail": ""
+    },
+    {
+      "id": "anagrams",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "anagrams",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "min_stack",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 202,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "min_stack",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 156,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "min_stack",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 147,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "case_convert",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 166,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "case_convert",
+      "rep": 1,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 166,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "case_convert",
+      "rep": 2,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 120,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "next_perm",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 136,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "next_perm",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 136,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "next_perm",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 132,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "word_break",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 104,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "word_break",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 102,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "word_break",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 104,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "edit_distance",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 204,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "edit_distance",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 191,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "edit_distance",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 204,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "histogram",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 261,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "histogram",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 197,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "histogram",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 225,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "course_order",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 175,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "course_order",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 209,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "course_order",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 174,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "running_median",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 259,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "running_median",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 360,
+      "seconds": 4.3,
+      "detail": ""
+    },
+    {
+      "id": "running_median",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 356,
+      "seconds": 4.2,
+      "detail": ""
+    },
+    {
+      "id": "coin_change",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 208,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "coin_change",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 167,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "coin_change",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 173,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "balanced_code",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 214,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "balanced_code",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 196,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "balanced_code",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 209,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "eval_expr",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 389,
+      "seconds": 4.7,
+      "detail": ""
+    },
+    {
+      "id": "eval_expr",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 440,
+      "seconds": 5.2,
+      "detail": ""
+    },
+    {
+      "id": "eval_expr",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 546,
+      "seconds": 6.5,
+      "detail": ""
+    },
+    {
+      "id": "longest_consec",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 119,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "longest_consec",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 119,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "longest_consec",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 119,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "parse_duration",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 147,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "parse_duration",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "parse_duration",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 125,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "restore_ips",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 249,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "restore_ips",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 220,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "restore_ips",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 258,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "spiral_order",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 213,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "spiral_order",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 213,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "spiral_order",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 213,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "min_window",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 204,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "min_window",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 211,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "min_window",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 217,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "interval_overlap_count",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 183,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "interval_overlap_count",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 187,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "interval_overlap_count",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 187,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "canonical_fraction",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 130,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "canonical_fraction",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 134,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "canonical_fraction",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 104,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "deduplicate_stable",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.9,
+      "detail": ""
+    },
+    {
+      "id": "deduplicate_stable",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "deduplicate_stable",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "lis_reconstruct",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 322,
+      "seconds": 4.0,
+      "detail": ""
+    },
+    {
+      "id": "lis_reconstruct",
+      "rep": 1,
+      "tier": 3,
+      "status": "RUNTIME_ERROR TypeError '>' not supported between instances of 'int' and 'NoneType'",
+      "ok": false,
+      "completion_tokens": 363,
+      "seconds": 4.3,
+      "detail": "RUNTIME_ERROR TypeError '>' not supported between instances of 'int' and 'NoneType'\n--code-head--\ndef lis_reconstruct(nums):\n    n = len(nums)\n    if n == 0:\n        return []\n    dp = [1] * n\n    prev = [-1] * n\n    for i in range(1, n):\n        for j in range(i):\n            if nums[j] < nums[i] and dp[j] + 1 > dp[i]:\n                dp[i] = dp[j] + 1\n                prev[i] = j\n    L = max(dp)\n    # Find the lexicographically smallest value sequence of length L.\n    # Greedy: at each step p"
+    },
+    {
+      "id": "lis_reconstruct",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 239,
+      "seconds": 2.9,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert lis_reconstruct([3, 1, 2, 5, 4]) == [1, 2, 4]\\nassert lis_reconstruct([]) == []\\nassert lis_reconstruct([4, 3, 2, 1]) == [1]\\nassert lis_reconstruct([1, 2, 2, 3]) == [1, 2, 3]\\nassert lis_reconstruct([2, 1, 3]) == [1, 3]\\nassert lis_reconstruct([3, 1, 2, 4, 0, 5]) == [1, 2, 4, 5]\\n', ns)\n  File \"<string>\", line 6, in <module>\nAssertionError\n--code-head--\ndef lis_reconstruct(nums):\n    n = len(nums)\n    if n == 0:\n        return []\n    # dp[i] = length of the longest strictly increasing subsequence ending at i\n    dp = [1] * n\n    prev = [-1] * n\n    for i in range(1, n):\n        for j in range(i):\n            if nums[j] < nums[i] and dp[j] + 1 > dp[i]:\n                dp[i] = dp[j] + 1\n                prev[i] = j\n    max_len = max(dp)\n    # Among "
+    },
+    {
+      "id": "longest_k_distinct",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "longest_k_distinct",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "longest_k_distinct",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "egyptian_greedy",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 123,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "egyptian_greedy",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 135,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "egyptian_greedy",
+      "rep": 2,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 147,
+      "seconds": 1.8,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef raises(*a):\\n    try:\\n        egyptian(*a)\\n    except ValueError:\\n        return True\\n    return False\\nassert egyptian(2, 3) == [2, 6]\\nassert egyptian(4, 13) == [4, 18, 468]\\nassert egyptian(6, 14) == [3, 11, 231]\\nassert egyptian(1, 5) == [5]\\nassert egyptian(0, 5) == []\\nassert egyptian(3, 4) == [2, 4]\\nassert raises(5, 5) and raises(1, 0) and raises(-1, 3)\\n', \n--code-head--\ndef egyptian(num, den):\n    if den <= 0 or num < 0 or num >= den:\n        raise ValueError(\"num must be nonnegative and less than den, and den must be positive\")\n    if num == 0:\n        return []\n    result = []\n    while num > 0:\n        # Largest unit fraction <= num/den is 1/ceil(num/den)\n        q = (num + den - 1) // den\n        result.append(q)\n        # Subtract 1/q from num/den\n        nu"
+    },
+    {
+      "id": "combo_sum_once",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 142,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "combo_sum_once",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 142,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "combo_sum_once",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 133,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "set_zeroes",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 133,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "set_zeroes",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 135,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "set_zeroes",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 133,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "kth_largest_stream",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 123,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "kth_largest_stream",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 122,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "kth_largest_stream",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 123,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "lcs_string",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 312,
+      "seconds": 3.8,
+      "detail": ""
+    },
+    {
+      "id": "lcs_string",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 321,
+      "seconds": 3.8,
+      "detail": ""
+    },
+    {
+      "id": "lcs_string",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 312,
+      "seconds": 3.7,
+      "detail": ""
+    },
+    {
+      "id": "assign_rooms",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 224,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "assign_rooms",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 222,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "assign_rooms",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 224,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "bipartition_coloring",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 177,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "bipartition_coloring",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 190,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "bipartition_coloring",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 177,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "decode_escaped_fields",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "decode_escaped_fields",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "decode_escaped_fields",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "shortest_cycle_length",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 302,
+      "seconds": 3.8,
+      "detail": ""
+    },
+    {
+      "id": "shortest_cycle_length",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 349,
+      "seconds": 4.2,
+      "detail": ""
+    },
+    {
+      "id": "shortest_cycle_length",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 504,
+      "seconds": 6.0,
+      "detail": ""
+    },
+    {
+      "id": "parse_kv_escaped",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 307,
+      "seconds": 4.0,
+      "detail": ""
+    },
+    {
+      "id": "parse_kv_escaped",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 232,
+      "seconds": 2.8,
+      "detail": "ASSERT_FAIL\n    exec(\"\\nBS = chr(92)\\ndef raises(f, *a):\\n    try:\\n        f(*a)\\n    except ValueError:\\n        return True\\n    return False\\nassert parse_kv('a=1;b=2') == {'a': '1', 'b': '2'}\\nassert parse_kv('a=x' + BS + ';y;b=p' + BS + '=q=r') == {'a': 'x;y', 'b': 'p=q=r'}\\nassert parse_kv('') == {}\\nassert parse_kv(';;a;;') == {'a': ''}\\nassert parse_kv('k=1;k=2') == {'k': '2'}\\nassert par\n--code-head--\ndef parse_kv(s):\n    result = {}\n    key = []\n    value = []\n    in_key = True\n    i = 0\n    n = len(s)\n    while i < n:\n        c = s[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing backslash\")\n            key.append(s[i + 1]) if in_key else value.append(s[i + 1])\n            i += 2\n        elif c == '=' and in_key:\n            in_key = False\n       "
+    },
+    {
+      "id": "parse_kv_escaped",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 232,
+      "seconds": 2.8,
+      "detail": "ASSERT_FAIL\n    exec(\"\\nBS = chr(92)\\ndef raises(f, *a):\\n    try:\\n        f(*a)\\n    except ValueError:\\n        return True\\n    return False\\nassert parse_kv('a=1;b=2') == {'a': '1', 'b': '2'}\\nassert parse_kv('a=x' + BS + ';y;b=p' + BS + '=q=r') == {'a': 'x;y', 'b': 'p=q=r'}\\nassert parse_kv('') == {}\\nassert parse_kv(';;a;;') == {'a': ''}\\nassert parse_kv('k=1;k=2') == {'k': '2'}\\nassert par\n--code-head--\ndef parse_kv(s):\n    result = {}\n    key = []\n    value = []\n    in_key = True\n    i = 0\n    n = len(s)\n    while i < n:\n        c = s[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing backslash\")\n            key.append(s[i + 1]) if in_key else value.append(s[i + 1])\n            i += 2\n        elif c == '=' and in_key:\n            in_key = False\n       "
+    },
+    {
+      "id": "longest_bounded_window",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 268,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "longest_bounded_window",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 268,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "longest_bounded_window",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 256,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "matrix_diagonal_sums",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 96,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "matrix_diagonal_sums",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 96,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "matrix_diagonal_sums",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 96,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "normalize_identifier",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 123,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "normalize_identifier",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 87,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "normalize_identifier",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 141,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "streaming_kth_largest",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 114,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "streaming_kth_largest",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 126,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "streaming_kth_largest",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 126,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "fraction_add",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 147,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "fraction_add",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 147,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "fraction_add",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 151,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "stable_frequency_sort",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 83,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "stable_frequency_sort",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 83,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "stable_frequency_sort",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 83,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "merge_sorted_streams",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 191,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "merge_sorted_streams",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 186,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "merge_sorted_streams",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 61,
+      "seconds": 0.8,
+      "detail": ""
+    },
+    {
+      "id": "weighted_interval_schedule",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 645,
+      "seconds": 8.0,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef check_schedule(intervals, indices):\\n    assert indices == sorted(indices, key=lambda i: (intervals[i][0], intervals[i][1], i))\\n    total = sum(intervals[i][2] for i in indices)\\n    for p in range(len(indices)):\\n        for q in range(p + 1, len(indices)):\\n            a, b = intervals[indices[p]], intervals[indices[q]]\\n            assert a[1] <= b[0] or b[1] <= a[0\n--code-head--\ndef weighted_interval_schedule(intervals):\n    n = len(intervals)\n    if n == 0:\n        return []\n\n    # Precompute for each interval the list of compatible (earlier) intervals,\n    # sorted by (start, end, original index).\n    compat = []\n    for i, (s, e, w) in enumerate(intervals):\n        c = []\n        for j in range(n):\n            if j == i:\n                continue\n            sj, ej, _ ="
+    },
+    {
+      "id": "weighted_interval_schedule",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 487,
+      "seconds": 5.9,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef check_schedule(intervals, indices):\\n    assert indices == sorted(indices, key=lambda i: (intervals[i][0], intervals[i][1], i))\\n    total = sum(intervals[i][2] for i in indices)\\n    for p in range(len(indices)):\\n        for q in range(p + 1, len(indices)):\\n            a, b = intervals[indices[p]], intervals[indices[q]]\\n            assert a[1] <= b[0] or b[1] <= a[0\n--code-head--\ndef weighted_interval_schedule(intervals):\n    n = len(intervals)\n    if n == 0:\n        return []\n\n    # Sort by start, then end, then original index\n    order = sorted(range(n), key=lambda i: (intervals[i][0], intervals[i][1], i))\n    starts = [intervals[i][0] for i in order]\n    ends = [intervals[i][1] for i in order]\n    weights = [intervals[i][2] for i in order]\n\n    # p[j] = largest index k "
+    },
+    {
+      "id": "weighted_interval_schedule",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 573,
+      "seconds": 7.0,
+      "detail": ""
+    },
+    {
+      "id": "shortest_path_with_count",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 244,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "shortest_path_with_count",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 224,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "shortest_path_with_count",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 244,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "normalize_path",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 82,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "normalize_path",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 82,
+      "seconds": 1.0,
+      "detail": ""
+    },
+    {
+      "id": "normalize_path",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 82,
+      "seconds": 1.0,
+      "detail": ""
+    },
+    {
+      "id": "longest_unique_window",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 130,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "longest_unique_window",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 133,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "longest_unique_window",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 133,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "count_coprime_inclusion_exclusion",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 290,
+      "seconds": 3.7,
+      "detail": ""
+    },
+    {
+      "id": "count_coprime_inclusion_exclusion",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 278,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "count_coprime_inclusion_exclusion",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 256,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "min_eating_speed",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 97,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "min_eating_speed",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 110,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "min_eating_speed",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 97,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "tsp_exact_bitmask",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 241,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "tsp_exact_bitmask",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 280,
+      "seconds": 3.4,
+      "detail": ""
+    },
+    {
+      "id": "tsp_exact_bitmask",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 280,
+      "seconds": 3.4,
+      "detail": ""
+    },
+    {
+      "id": "predict_the_winner",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 179,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "predict_the_winner",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 179,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "predict_the_winner",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 179,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "base_neg2_conversion",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 77,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "base_neg2_conversion",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 77,
+      "seconds": 1.0,
+      "detail": ""
+    },
+    {
+      "id": "base_neg2_conversion",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 77,
+      "seconds": 1.0,
+      "detail": ""
+    },
+    {
+      "id": "min_path_effort_grid",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 324,
+      "seconds": 4.1,
+      "detail": ""
+    },
+    {
+      "id": "min_path_effort_grid",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 323,
+      "seconds": 3.9,
+      "detail": ""
+    },
+    {
+      "id": "min_path_effort_grid",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 324,
+      "seconds": 3.9,
+      "detail": ""
+    },
+    {
+      "id": "matrix_chain_multiplication",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 225,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "matrix_chain_multiplication",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 225,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "matrix_chain_multiplication",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 204,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "subarrays_sum_equals_k",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 119,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "subarrays_sum_equals_k",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 151,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "subarrays_sum_equals_k",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 118,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "min_station_refuels",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 206,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "min_station_refuels",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 203,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "min_station_refuels",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 210,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "render_escaped_template",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 319,
+      "seconds": 4.0,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert render(\"Hi {{name}}!\", {\"name\": \"Bob\"}) == \"Hi Bob!\"\\nassert render(\"{{name}}\", {\"name\": \"Bob\"}) == \"Bob\"\\nassert render(\"x\", {}) == \"x\"\\nassert render(\"{{a}}{{b}}\", {\"a\": \"1\", \"b\": \"2\"}) == \"12\"\\ntry:\\n render(\"{{z}}\", {})\\n r = \"noerr\"\\nexcept KeyError:\\n r = \"err\"\\nassert r == \"err\"\\ntry:\\n render(\"abc~\", {})\\n r = \"noerr\"\\nexcept ValueError:\\n r = \"err\"\\nassert r\n--code-head--\ndef render(tpl, env):\n    result = []\n    i = 0\n    n = len(tpl)\n    while i < n:\n        c = tpl[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing escape character\")\n            result.append(tpl[i + 1])\n            i += 2\n        elif c == '{':\n            if i + 1 < n and tpl[i + 1] == '{':\n                # Find the nearest '}}' closing the field\n  "
+    },
+    {
+      "id": "render_escaped_template",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 276,
+      "seconds": 3.4,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert render(\"Hi {{name}}!\", {\"name\": \"Bob\"}) == \"Hi Bob!\"\\nassert render(\"{{name}}\", {\"name\": \"Bob\"}) == \"Bob\"\\nassert render(\"x\", {}) == \"x\"\\nassert render(\"{{a}}{{b}}\", {\"a\": \"1\", \"b\": \"2\"}) == \"12\"\\ntry:\\n render(\"{{z}}\", {})\\n r = \"noerr\"\\nexcept KeyError:\\n r = \"err\"\\nassert r == \"err\"\\ntry:\\n render(\"abc~\", {})\\n r = \"noerr\"\\nexcept ValueError:\\n r = \"err\"\\nassert r\n--code-head--\ndef render(tpl, env):\n    result = []\n    i = 0\n    n = len(tpl)\n    while i < n:\n        c = tpl[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing escape character\")\n            result.append(tpl[i + 1])\n            i += 2\n        elif c == '{':\n            if i + 1 < n and tpl[i + 1] == '{':\n                close = tpl.find('}}', i + 2)\n              "
+    },
+    {
+      "id": "render_escaped_template",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 222,
+      "seconds": 2.7,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert render(\"Hi {{name}}!\", {\"name\": \"Bob\"}) == \"Hi Bob!\"\\nassert render(\"{{name}}\", {\"name\": \"Bob\"}) == \"Bob\"\\nassert render(\"x\", {}) == \"x\"\\nassert render(\"{{a}}{{b}}\", {\"a\": \"1\", \"b\": \"2\"}) == \"12\"\\ntry:\\n render(\"{{z}}\", {})\\n r = \"noerr\"\\nexcept KeyError:\\n r = \"err\"\\nassert r == \"err\"\\ntry:\\n render(\"abc~\", {})\\n r = \"noerr\"\\nexcept ValueError:\\n r = \"err\"\\nassert r\n--code-head--\ndef render(tpl, env):\n    out = []\n    i = 0\n    n = len(tpl)\n    while i < n:\n        c = tpl[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing escape character\")\n            out.append(tpl[i + 1])\n            i += 2\n        elif c == '{':\n            if i + 1 < n and tpl[i + 1] == '{':\n                close = tpl.find('}}', i + 2)\n                if c"
+    },
+    {
+      "id": "solve_linear_congruence",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 73,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "solve_linear_congruence",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 229,
+      "seconds": 2.8,
+      "detail": ""
+    },
+    {
+      "id": "solve_linear_congruence",
+      "rep": 2,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 189,
+      "seconds": 2.3,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert solve_linear_congruence(3, 4, 7) == 6\\nassert solve_linear_congruence(4, 8, 12) == 2\\nassert solve_linear_congruence(6, 4, 9) == -1\\nassert solve_linear_congruence(5, 0, 10) == 0\\nassert solve_linear_congruence(7, 3, 1) == 0\\nassert solve_linear_congruence(-3, 4, 7) == 1\\nassert solve_linear_congruence(6, 3, 9) == 2\\n', ns)\n  File \"<string>\", line 8, in <module>\nAsse\n--code-head--\ndef solve_linear_congruence(a, b, m):\n    if m == 1:\n        return 0\n    a %= m\n    b %= m\n    # Extended Euclidean algorithm to find gcd and coefficients\n    old_r, r = a, m\n    old_s, s = 1, 0\n    while r != 0:\n        q = old_r // r\n        old_r, r = r, old_r - q * r\n        old_s, s = s, old_s - q * s\n    g = old_r\n    if b % g != 0:\n        return -1\n    # x0 = (b // g) * old_s is a particu"
+    },
+    {
+      "id": "max_product_after_cut",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 93,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "max_product_after_cut",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 93,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "max_product_after_cut",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 93,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "count_digit_occurrences",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 49,
+      "seconds": 0.8,
+      "detail": ""
+    },
+    {
+      "id": "count_digit_occurrences",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 49,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "count_digit_occurrences",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 49,
+      "seconds": 0.7,
+      "detail": ""
+    },
+    {
+      "id": "count_divisible_subsets",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "count_divisible_subsets",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 124,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "count_divisible_subsets",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 124,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "min_assignment_cost",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 196,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "min_assignment_cost",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 222,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "min_assignment_cost",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 200,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "minimize_largest_block_sum",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 148,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "minimize_largest_block_sum",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 151,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "minimize_largest_block_sum",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 148,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "count_n_queens",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 189,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "count_n_queens",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 189,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "count_n_queens",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 278,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "grid_wall_escape",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 365,
+      "seconds": 4.6,
+      "detail": ""
+    },
+    {
+      "id": "grid_wall_escape",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 338,
+      "seconds": 4.0,
+      "detail": ""
+    },
+    {
+      "id": "grid_wall_escape",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 390,
+      "seconds": 4.7,
+      "detail": ""
+    },
+    {
+      "id": "min_join_cost",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 184,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "min_join_cost",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 152,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "min_join_cost",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 201,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "count_domino_tilings",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 331,
+      "seconds": 4.1,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert count_domino_tilings(2, 3) == 3\\nassert count_domino_tilings(2, 2) == 2\\nassert count_domino_tilings(1, 1) == 0\\nassert count_domino_tilings(1, 2) == 1\\nassert count_domino_tilings(3, 4) == 11\\nassert count_domino_tilings(4, 4) == 36\\nassert count_domino_tilings(0, 5) == 1\\n', ns)\n  File \"<string>\", line 2, in <module>\nAssertionError\n--code-head--\ndef count_domino_tilings(rows, cols):\n    if rows < 0 or cols < 0:\n        return 0\n    if rows * cols > 16:\n        return 0\n    if rows == 0 or cols == 0:\n        return 1\n    if rows < cols:\n        rows, cols = cols, rows\n    if cols == 1:\n        return 1 if rows % 2 == 0 else 0\n\n    full = (1 << cols) - 1\n    dp = [0] * (1 << cols)\n    dp[0] = 1\n\n    for _ in range(rows):\n        ndp = [0] *"
+    },
+    {
+      "id": "count_domino_tilings",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 325,
+      "seconds": 3.9,
+      "detail": ""
+    },
+    {
+      "id": "count_domino_tilings",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 410,
+      "seconds": 4.9,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert count_domino_tilings(2, 3) == 3\\nassert count_domino_tilings(2, 2) == 2\\nassert count_domino_tilings(1, 1) == 0\\nassert count_domino_tilings(1, 2) == 1\\nassert count_domino_tilings(3, 4) == 11\\nassert count_domino_tilings(4, 4) == 36\\nassert count_domino_tilings(0, 5) == 1\\n', ns)\n  File \"<string>\", line 2, in <module>\nAssertionError\n--code-head--\ndef count_domino_tilings(rows, cols):\n    if rows == 0 or cols == 0:\n        return 1\n    # Ensure cols is the smaller dimension to keep the bitmask small.\n    if rows < cols:\n        rows, cols = cols, rows\n    full = (1 << cols) - 1\n    # dp[mask] = number of ways to tile the processed prefix such that the\n    # current row has exactly the bits in mask occupied by horizontal\n    # dominoes protr"
+    },
+    {
+      "id": "excel_column_title",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 88,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "excel_column_title",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 87,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "excel_column_title",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 85,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "trap_rain_water",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 103,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "trap_rain_water",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 183,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "trap_rain_water",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 183,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "daily_temperatures",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 95,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "daily_temperatures",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 95,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "daily_temperatures",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 103,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "word_pattern_bijection",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 120,
+      "seconds": 1.7,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert word_pattern_bijection(\"abba\", \"dog cat cat dog\") is True\\nassert word_pattern_bijection(\"abba\", \"dog dog dog dog\") is False\\nassert word_pattern_bijection(\"aaaa\", \"dog cat cat dog\") is False\\nassert word_pattern_bijection(\"ab\", \"dog cat cat\") is False\\nassert word_pattern_bijection(\"\", \"\") is True\\nassert word_pattern_bijection(\"abc\", \" b c a \") is True\\nassert word\n--code-head--\ndef word_pattern_bijection(pattern, s):\n    words = s.split()\n    if len(words) != len(pattern):\n        return False\n    p_to_w = {}\n    w_to_p = {}\n    for ch, word in zip(pattern, words):\n        if p_to_w.get(ch) != word:\n            return False\n        if w_to_p.get(word) != ch:\n            return False\n        p_to_w[ch] = word\n        w_to_p[word] = ch\n    return True"
+    },
+    {
+      "id": "word_pattern_bijection",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "word_pattern_bijection",
+      "rep": 2,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 120,
+      "seconds": 1.5,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert word_pattern_bijection(\"abba\", \"dog cat cat dog\") is True\\nassert word_pattern_bijection(\"abba\", \"dog dog dog dog\") is False\\nassert word_pattern_bijection(\"aaaa\", \"dog cat cat dog\") is False\\nassert word_pattern_bijection(\"ab\", \"dog cat cat\") is False\\nassert word_pattern_bijection(\"\", \"\") is True\\nassert word_pattern_bijection(\"abc\", \" b c a \") is True\\nassert word\n--code-head--\ndef word_pattern_bijection(pattern, s):\n    words = s.split()\n    if len(words) != len(pattern):\n        return False\n    p_to_w = {}\n    w_to_p = {}\n    for ch, word in zip(pattern, words):\n        if p_to_w.get(ch) != word:\n            return False\n        if w_to_p.get(word) != ch:\n            return False\n        p_to_w[ch] = word\n        w_to_p[word] = ch\n    return True"
+    },
+    {
+      "id": "count_islands",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 242,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "count_islands",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 242,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "count_islands",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 254,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "summary_ranges",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 126,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "summary_ranges",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 126,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "summary_ranges",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 147,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "knapsack_reconstruct",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 330,
+      "seconds": 4.2,
+      "detail": ""
+    },
+    {
+      "id": "knapsack_reconstruct",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 341,
+      "seconds": 4.1,
+      "detail": ""
+    },
+    {
+      "id": "knapsack_reconstruct",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 341,
+      "seconds": 4.1,
+      "detail": ""
+    },
+    {
+      "id": "eulerian_trail",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 435,
+      "seconds": 5.4,
+      "detail": ""
+    },
+    {
+      "id": "eulerian_trail",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 403,
+      "seconds": 4.9,
+      "detail": ""
+    },
+    {
+      "id": "eulerian_trail",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 324,
+      "seconds": 3.9,
+      "detail": ""
+    },
+    {
+      "id": "decode_nested_repeat",
+      "rep": 0,
+      "tier": 3,
+      "status": "RUNTIME_ERROR ValueError Unmatched ']'",
+      "ok": false,
+      "completion_tokens": 332,
+      "seconds": 4.2,
+      "detail": "RUNTIME_ERROR ValueError Unmatched ']'\n--code-head--\ndef decode_nested_repeat(s):\n    \"\"\"Expand repeat groups in s.\n\n    A count is one or more ASCII digits (0 allowed, leading zeros allowed) and\n    must be immediately followed by '['.  k[X] expands to X repeated k times.\n    Groups may nest.  A backslash makes the next character literal.  Every\n    other character is literal.  Raises ValueError for malformed input.\n    \"\"\"\n    def parse(i):\n      "
+    },
+    {
+      "id": "decode_nested_repeat",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 363,
+      "seconds": 4.3,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef bad(s):\\n try: decode_nested_repeat(s)\\n except ValueError: return True\\n return False\\n\\nassert decode_nested_repeat(\"3[a2[c]]\") == \"accaccacc\"\\nassert decode_nested_repeat(\"ab2[cd]e10[x]\") == \"abcdcde\" + \"x\" * 10\\nassert decode_nested_repeat(\"2[a0[b]c]03[z]\") == \"acaczzz\"\\nassert decode_nested_repeat(r\"2[\\\\[\\\\]]\\\\3\\\\\\\\\") == \"[][]3\\\\\\\\\"\\nassert decode_nested_repeat(\"\")\n--code-head--\ndef decode_nested_repeat(s):\n    i = 0\n    n = len(s)\n    out = []\n    while i < n:\n        c = s[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing backslash\")\n            out.append(s[i + 1])\n            i += 2\n        elif c == ']':\n            raise ValueError(\"Unmatched ]\")\n        elif c == '[':\n            raise ValueError(\"[ not preceded by a cou"
+    },
+    {
+      "id": "decode_nested_repeat",
+      "rep": 2,
+      "tier": 3,
+      "status": "RUNTIME_ERROR ValueError Unmatched ]",
+      "ok": false,
+      "completion_tokens": 244,
+      "seconds": 2.9,
+      "detail": "RUNTIME_ERROR ValueError Unmatched ]\n--code-head--\ndef decode_nested_repeat(s):\n    def parse(i):\n        out = []\n        while i < len(s):\n            c = s[i]\n            if c == '\\\\':\n                if i + 1 >= len(s):\n                    raise ValueError(\"Trailing backslash\")\n                out.append(s[i + 1])\n                i += 2\n            elif c == ']':\n                raise ValueError(\"Unmatched ]\")\n            elif c == '[':\n      "
+    },
+    {
+      "id": "shortest_threshold_slice",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 356,
+      "seconds": 4.4,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert shortest_threshold_slice([2, -1, 2], 3) == 3\\nassert shortest_threshold_slice([], 0) == 0\\nassert shortest_threshold_slice([1, 2], 4) == 0\\nassert shortest_threshold_slice([1, 2, 3], 3) == 1\\nassert shortest_threshold_slice([84, -37, 32, 40, 95], 167) == 3\\nassert shortest_threshold_slice([-5], -5) == 1\\nassert shortest_threshold_slice([-2, -3], 0) == 0\\n', ns)\n  Fil\n--code-head--\ndef shortest_threshold_slice(nums, threshold):\n    n = len(nums)\n    if n == 0:\n        return 0\n\n    # prefix[i] = sum of nums[:i]\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + nums[i]\n\n    # best[i] = min(prefix[0..i])\n    best = [0] * (n + 1)\n    best[0] = prefix[0]\n    for i in range(1, n + 1):\n        best[i] = min(best[i - 1], prefix[i])\n\n    # suffix["
+    },
+    {
+      "id": "shortest_threshold_slice",
+      "rep": 1,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 249,
+      "seconds": 3.0,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert shortest_threshold_slice([2, -1, 2], 3) == 3\\nassert shortest_threshold_slice([], 0) == 0\\nassert shortest_threshold_slice([1, 2], 4) == 0\\nassert shortest_threshold_slice([1, 2, 3], 3) == 1\\nassert shortest_threshold_slice([84, -37, 32, 40, 95], 167) == 3\\nassert shortest_threshold_slice([-5], -5) == 1\\nassert shortest_threshold_slice([-2, -3], 0) == 0\\n', ns)\n  Fil\n--code-head--\ndef shortest_threshold_slice(nums, threshold):\n    n = len(nums)\n    if n == 0:\n        return 0\n\n    # prefix[i] = sum of nums[:i]\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + nums[i]\n\n    # Monotonic increasing stack of prefix indices:\n    # prefix[stack[k]] is strictly increasing, so any j > stack[k] gives\n    # prefix[j] - prefix[stack[k]] >= threshold "
+    },
+    {
+      "id": "shortest_threshold_slice",
+      "rep": 2,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 418,
+      "seconds": 5.0,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert shortest_threshold_slice([2, -1, 2], 3) == 3\\nassert shortest_threshold_slice([], 0) == 0\\nassert shortest_threshold_slice([1, 2], 4) == 0\\nassert shortest_threshold_slice([1, 2, 3], 3) == 1\\nassert shortest_threshold_slice([84, -37, 32, 40, 95], 167) == 3\\nassert shortest_threshold_slice([-5], -5) == 1\\nassert shortest_threshold_slice([-2, -3], 0) == 0\\n', ns)\n  Fil\n--code-head--\ndef shortest_threshold_slice(nums, threshold):\n    \"\"\"Return the length of the shortest nonempty contiguous slice whose sum >= threshold.\n\n    Returns 0 if no such slice exists. Works for negative and zero values and\n    thresholds. Runs in O(n) time and O(n) auxiliary space.\n    \"\"\"\n    n = len(nums)\n    if n == 0:\n        return 0\n\n    # prefix[i] = sum(nums[:i]); a slice nums[i:j] has sum prefi"
+    },
+    {
+      "id": "glob_full_match",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 287,
+      "seconds": 3.7,
+      "detail": ""
+    },
+    {
+      "id": "glob_full_match",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 304,
+      "seconds": 3.6,
+      "detail": ""
+    },
+    {
+      "id": "glob_full_match",
+      "rep": 2,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 288,
+      "seconds": 3.5,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert glob_full_match(\"adceb\", \"*a*b\") is True\\nassert glob_full_match(\"\", \"\") is True\\nassert glob_full_match(\"\", \"**\") is True\\nassert glob_full_match(\"\", \"?*\") is False\\nassert glob_full_match(\"abc\", \"a?\") is False\\nassert glob_full_match(\"acdcb\", \"a*c?b\") is False\\nassert glob_full_match(\"ab\", \"*?*?*\") is True\\n', ns)\n  File \"<string>\", line 2, in <module>\nAssertionErr\n--code-head--\ndef glob_full_match(text, pattern):\n    # Collapse consecutive '*' into one, since multiple stars are equivalent.\n    p = []\n    for c in pattern:\n        if c == '*' and p and p[-1] == '*':\n            continue\n        p.append(c)\n    pattern = ''.join(p)\n\n    # DP over pattern characters; dp[j] means text[:i] matches pattern[:j].\n    dp = [False] * (len(pattern) + 1)\n    dp[0] = True\n    for j, "
+    },
+    {
+      "id": "max_product_slice",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 343,
+      "seconds": 4.3,
+      "detail": ""
+    },
+    {
+      "id": "max_product_slice",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 376,
+      "seconds": 4.5,
+      "detail": ""
+    },
+    {
+      "id": "max_product_slice",
+      "rep": 2,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 404,
+      "seconds": 4.8,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert max_product_slice([2, 3, -2, 4]) == (6, 0, 2)\\nassert max_product_slice([]) is None\\nassert max_product_slice([-2, 3, -4]) == (24, 0, 3)\\nassert max_product_slice([0, -2, 0]) == (0, 0, 1)\\nassert max_product_slice([1, 2, 1]) == (2, 1, 2)\\nassert max_product_slice([-1, -1, -1]) == (1, 0, 2)\\nassert max_product_slice([-5]) == (-5, 0, 1)\\n', ns)\n  File \"<string>\", line \n--code-head--\ndef max_product_slice(nums):\n    if not nums:\n        return None\n\n    best_prod = nums[0]\n    best_start = 0\n    best_end = 1\n\n    cur_prod = nums[0]\n    cur_start = 0\n    cur_neg_prod = None\n    cur_neg_start = 0\n\n    for i in range(1, len(nums)):\n        x = nums[i]\n        if x == 0:\n            if 0 > best_prod:\n                best_prod = 0\n                best_start = i\n                best"
+    },
+    {
+      "id": "largest_ones_square",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 351,
+      "seconds": 4.5,
+      "detail": ""
+    },
+    {
+      "id": "largest_ones_square",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 266,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "largest_ones_square",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 266,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "next_greater_steps",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 164,
+      "seconds": 2.2,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert next_greater_steps([2, 1, 2, 4, 3]) == [3, 1, 1, 0, 4]\\nassert next_greater_steps([]) == []\\nassert next_greater_steps([7]) == [0]\\nassert next_greater_steps([5, 5, 5]) == [0, 0, 0]\\nassert next_greater_steps([5, 4, 3, 2, 1]) == [0, 4, 3, 2, 1]\\nassert next_greater_steps([-2, -1, -2]) == [1, 0, 2]\\nassert next_greater_steps([1, 3, 1, 3]) == [1, 0, 1, 0]\\n', ns)\n  Fil\n--code-head--\ndef next_greater_steps(nums):\n    n = len(nums)\n    if n <= 1:\n        return [0] * n\n    result = [0] * n\n    stack = []\n    for i in range(2 * n):\n        x = nums[i % n]\n        while stack and nums[stack[-1]] < x:\n            result[stack.pop()] = i - stack[-1] if False else (i - (i - (i - 0)))  # placeholder\n        # correct logic below\n        while stack and nums[stack[-1]] < x:\n          "
+    },
+    {
+      "id": "next_greater_steps",
+      "rep": 1,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 214,
+      "seconds": 2.5,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert next_greater_steps([2, 1, 2, 4, 3]) == [3, 1, 1, 0, 4]\\nassert next_greater_steps([]) == []\\nassert next_greater_steps([7]) == [0]\\nassert next_greater_steps([5, 5, 5]) == [0, 0, 0]\\nassert next_greater_steps([5, 4, 3, 2, 1]) == [0, 4, 3, 2, 1]\\nassert next_greater_steps([-2, -1, -2]) == [1, 0, 2]\\nassert next_greater_steps([1, 3, 1, 3]) == [1, 0, 1, 0]\\n', ns)\n  Fil\n--code-head--\ndef next_greater_steps(nums):\n    n = len(nums)\n    if n <= 1:\n        return [0] * n\n    result = [0] * n\n    stack = []\n    for i in range(2 * n):\n        x = nums[i % n]\n        while stack and nums[stack[-1]] < x:\n            result[stack.pop()] = i - stack[-1] if False else (i - (stack.pop()))\n        # Recompute correctly: we need the popped index's distance.\n    # The above loop is flawed; "
+    },
+    {
+      "id": "next_greater_steps",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 122,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "repeating_decimal",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 349,
+      "seconds": 4.4,
+      "detail": ""
+    },
+    {
+      "id": "repeating_decimal",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 369,
+      "seconds": 4.4,
+      "detail": ""
+    },
+    {
+      "id": "repeating_decimal",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 384,
+      "seconds": 4.5,
+      "detail": ""
+    },
+    {
+      "id": "directed_euler_walk",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 299,
+      "seconds": 3.8,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef valid_euler_walk(walk, n, edges):\\n    from collections import Counter\\n    if not edges: return walk == ([0] if n else [])\\n    if not isinstance(walk, list) or len(walk) != len(edges) + 1: return False\\n    if any(not isinstance(v, int) or not 0 <= v < n for v in walk): return False\\n    return Counter(zip(walk, walk[1:])) == Counter(map(tuple, edges))\\nassert valid_e\n--code-head--\ndef directed_euler_walk(n, edges):\n    if not edges:\n        return [0] if n > 0 else []\n\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    outdeg = [0] * n\n\n    for u, v in edges:\n        adj[u].append(v)\n        outdeg[u] += 1\n        indeg[v] += 1\n\n    start = None\n    for i in range(n):\n        diff = outdeg[i] - indeg[i]\n        if diff == 1:\n            start = i\n        elif diff != "
+    },
+    {
+      "id": "directed_euler_walk",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 354,
+      "seconds": 4.3,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef valid_euler_walk(walk, n, edges):\\n    from collections import Counter\\n    if not edges: return walk == ([0] if n else [])\\n    if not isinstance(walk, list) or len(walk) != len(edges) + 1: return False\\n    if any(not isinstance(v, int) or not 0 <= v < n for v in walk): return False\\n    return Counter(zip(walk, walk[1:])) == Counter(map(tuple, edges))\\nassert valid_e\n--code-head--\ndef directed_euler_walk(n, edges):\n    if not edges:\n        return [0] if n > 0 else []\n\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    outdeg = [0] * n\n    present = [False] * n\n\n    for u, v in edges:\n        adj[u].append(v)\n        outdeg[u] += 1\n        indeg[v] += 1\n        present[u] = True\n        present[v] = True\n\n    start = None\n    for i in range(n):\n        if not present["
+    },
+    {
+      "id": "directed_euler_walk",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 313,
+      "seconds": 3.8,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef valid_euler_walk(walk, n, edges):\\n    from collections import Counter\\n    if not edges: return walk == ([0] if n else [])\\n    if not isinstance(walk, list) or len(walk) != len(edges) + 1: return False\\n    if any(not isinstance(v, int) or not 0 <= v < n for v in walk): return False\\n    return Counter(zip(walk, walk[1:])) == Counter(map(tuple, edges))\\nassert valid_e\n--code-head--\ndef directed_euler_walk(n, edges):\n    if not edges:\n        return [0] if n > 0 else []\n\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    outdeg = [0] * n\n    for u, v in edges:\n        adj[u].append(v)\n        outdeg[u] += 1\n        indeg[v] += 1\n\n    start = None\n    for i in range(n):\n        diff = outdeg[i] - indeg[i]\n        if diff == 1:\n            start = i\n        elif diff != 0"
+    },
+    {
+      "id": "min_ragged_wrap",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 432,
+      "seconds": 5.5,
+      "detail": ""
+    },
+    {
+      "id": "min_ragged_wrap",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 540,
+      "seconds": 6.4,
+      "detail": ""
+    },
+    {
+      "id": "min_ragged_wrap",
+      "rep": 2,
+      "tier": 3,
+      "status": "SYNTAX_ERROR unexpected indent (sol.py, line 43)",
+      "ok": false,
+      "completion_tokens": 399,
+      "seconds": 4.8,
+      "detail": "SYNTAX_ERROR unexpected indent (sol.py, line 43)\n--code-head--\ndef min_ragged_wrap(words, width):\n    if not isinstance(width, int) or width <= 0:\n        raise ValueError(\"width must be positive\")\n    n = len(words)\n    if n == 0:\n        return []\n    for w in words:\n        if len(w) > width:\n            raise ValueError(\"word longer than width\")\n\n    # dp[i] = (min cost, tie-break list of 1-based line-end indices) for words[i:]\n    dp = [None] * (n + 1)\n "
+    },
+    {
+      "id": "deadline_dispatch",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 581,
+      "seconds": 7.3,
+      "detail": ""
+    },
+    {
+      "id": "deadline_dispatch",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 436,
+      "seconds": 5.2,
+      "detail": ""
+    },
+    {
+      "id": "deadline_dispatch",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 626,
+      "seconds": 7.5,
+      "detail": ""
+    },
+    {
+      "id": "expand_counted_pattern",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 307,
+      "seconds": 4.0,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert expand_counted_pattern(\"2[a3[b]]\") == \"abbbabbb\"\\nassert expand_counted_pattern(\"\") == \"\"\\nassert expand_counted_pattern(\"0[abc]2[]x\") == \"x\"\\nassert expand_counted_pattern(r\"2[a\\\\]b]\\\\3\\\\\\\\\") == \"a]ba]b3\\\\\\\\\"\\nassert expand_counted_pattern(\"02[a] 1[b]\") == \"aa b\"\\nassert expand_counted_pattern(\"10[z]\") == \"zzzzzzzzzz\"\\ndef rejects_pattern(s):\\n    try: expand_counte\n--code-head--\ndef expand_counted_pattern(s):\n    pos = 0\n    n = len(s)\n\n    def parse():\n        nonlocal pos\n        parts = []\n        total = 0\n        while pos < n:\n            c = s[pos]\n            if c == '\\\\':\n                if pos + 1 >= n:\n                    raise ValueError(\"Trailing backslash\")\n                parts.append(s[pos + 1])\n                total += 1\n                pos += 2\n         "
+    },
+    {
+      "id": "expand_counted_pattern",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 281,
+      "seconds": 3.4,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert expand_counted_pattern(\"2[a3[b]]\") == \"abbbabbb\"\\nassert expand_counted_pattern(\"\") == \"\"\\nassert expand_counted_pattern(\"0[abc]2[]x\") == \"x\"\\nassert expand_counted_pattern(r\"2[a\\\\]b]\\\\3\\\\\\\\\") == \"a]ba]b3\\\\\\\\\"\\nassert expand_counted_pattern(\"02[a] 1[b]\") == \"aa b\"\\nassert expand_counted_pattern(\"10[z]\") == \"zzzzzzzzzz\"\\ndef rejects_pattern(s):\\n    try: expand_counte\n--code-head--\ndef expand_counted_pattern(s):\n    def parse(i):\n        parts = []\n        total = 0\n        n = len(s)\n        while i < n:\n            c = s[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    raise ValueError(\"Trailing backslash\")\n                parts.append(s[i + 1])\n                total += 1\n                i += 2\n            elif c == '[':\n                raise"
+    },
+    {
+      "id": "expand_counted_pattern",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 294,
+      "seconds": 3.6,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert expand_counted_pattern(\"2[a3[b]]\") == \"abbbabbb\"\\nassert expand_counted_pattern(\"\") == \"\"\\nassert expand_counted_pattern(\"0[abc]2[]x\") == \"x\"\\nassert expand_counted_pattern(r\"2[a\\\\]b]\\\\3\\\\\\\\\") == \"a]ba]b3\\\\\\\\\"\\nassert expand_counted_pattern(\"02[a] 1[b]\") == \"aa b\"\\nassert expand_counted_pattern(\"10[z]\") == \"zzzzzzzzzz\"\\ndef rejects_pattern(s):\\n    try: expand_counte\n--code-head--\ndef expand_counted_pattern(s):\n    def parse(i):\n        parts = []\n        total = 0\n        n = len(s)\n        while i < n:\n            c = s[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    raise ValueError(\"Trailing backslash\")\n                parts.append(s[i + 1])\n                total += 1\n                i += 2\n            elif c == ']':\n                retur"
+    },
+    {
+      "id": "min_capacity_for_days",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 155,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "min_capacity_for_days",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "min_capacity_for_days",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 154,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "smallest_fixed_digit_sum",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 144,
+      "seconds": 1.9,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert smallest_fixed_digit_sum(3, 15) == 159\\nassert smallest_fixed_digit_sum(2, 10) == 19\\nassert smallest_fixed_digit_sum(1, 0) == 0\\nassert smallest_fixed_digit_sum(2, 0) == -1\\nassert smallest_fixed_digit_sum(3, 28) == -1\\nassert smallest_fixed_digit_sum(4, 10) == 1009\\n', ns)\n  File \"<string>\", line 2, in <module>\nAssertionError\n--code-head--\ndef smallest_fixed_digit_sum(d, s):\n    if d == 1:\n        return s if 0 <= s <= 9 else -1\n    if s < 1 or s > 9 * d:\n        return -1\n    digits = [0] * d\n    digits[0] = 1\n    remaining = s - 1\n    for i in range(1, d):\n        add = min(9, remaining)\n        digits[i] = add\n        remaining -= add\n        if remaining == 0:\n            break\n    return int(''.join(str(x) for x in digits))"
+    },
+    {
+      "id": "smallest_fixed_digit_sum",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 267,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "smallest_fixed_digit_sum",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 194,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "assignment_min_cost_bitmask",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 233,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "assignment_min_cost_bitmask",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 175,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "assignment_min_cost_bitmask",
+      "rep": 2,
+      "tier": 3,
+      "status": "RUNTIME_ERROR IndexError list index out of range",
+      "ok": false,
+      "completion_tokens": 230,
+      "seconds": 2.8,
+      "detail": "RUNTIME_ERROR IndexError list index out of range\n--code-head--\ndef assignment_min_cost_bitmask(cost):\n    n = len(cost)\n    if n == 0:\n        return 0\n\n    INF = float('inf')\n    # dp[mask] = min cost to assign the first k rows (k = popcount(mask))\n    # to the columns in `mask`.\n    dp = [INF] * (1 << n)\n    dp[0] = 0\n\n    for mask in range(1 << n):\n        cur = dp[mask]\n        if cur == INF:\n            continue\n        k = bin(mask).count('1')  # number"
+    },
+    {
+      "id": "grid_keys_shortest_path",
+      "rep": 0,
+      "tier": 3,
+      "status": "RUNTIME_ERROR KeyError 'a'",
+      "ok": false,
+      "completion_tokens": 506,
+      "seconds": 6.2,
+      "detail": "RUNTIME_ERROR KeyError 'a'\n--code-head--\nfrom collections import deque\n\n\ndef grid_keys_shortest_path(grid):\n    rows = len(grid)\n    cols = len(grid[0])\n\n    start = None\n    target = None\n    key_index = {}\n    key_count = 0\n\n    for r, row in enumerate(grid):\n        for c, ch in enumerate(row):\n            if ch == 'S':\n                start = (r, c)\n            elif ch == 'T':\n                target = (r, c)\n            elif 'a' <= c"
+    },
+    {
+      "id": "grid_keys_shortest_path",
+      "rep": 1,
+      "tier": 3,
+      "status": "RUNTIME_ERROR KeyError 'a'",
+      "ok": false,
+      "completion_tokens": 462,
+      "seconds": 5.5,
+      "detail": "RUNTIME_ERROR KeyError 'a'\n--code-head--\nfrom collections import deque\n\n\ndef grid_keys_shortest_path(grid):\n    rows = len(grid)\n    cols = len(grid[0])\n    start = None\n    target = None\n    key_index = {}\n    for i in range(rows):\n        for j in range(cols):\n            c = grid[i][j]\n            if c == 'S':\n                start = (i, j)\n            elif c == 'T':\n                target = (i, j)\n            elif 'a' <= c <= 'c':\n  "
+    },
+    {
+      "id": "grid_keys_shortest_path",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 537,
+      "seconds": 6.4,
+      "detail": ""
+    },
+    {
+      "id": "count_grid_independent_sets",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 275,
+      "seconds": 3.5,
+      "detail": ""
+    },
+    {
+      "id": "count_grid_independent_sets",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 262,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "count_grid_independent_sets",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 272,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "first_winning_subtraction_move",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 134,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "first_winning_subtraction_move",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 134,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "first_winning_subtraction_move",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 192,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "minimum_max_lateness",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 228,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "minimum_max_lateness",
+      "rep": 1,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 208,
+      "seconds": 2.5,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert minimum_max_lateness([(3, 6), (2, 8), (1, 9), (4, 9), (3, 14), (2, 15)]) == 1\\nassert minimum_max_lateness([]) == 0\\nassert minimum_max_lateness([(5, 3)]) == 2\\nassert minimum_max_lateness([(1, 10), (1, 20)]) == -9\\nassert minimum_max_lateness([(4, 100), (1, 1)]) == 0\\nassert minimum_max_lateness([(2, 5), (3, 5)]) == 0\\n', ns)\n  File \"<string>\", line 5, in <module>\nA\n--code-head--\ndef minimum_max_lateness(jobs):\n    \"\"\"Return the minimum possible maximum lateness for a list of (duration, deadline) jobs.\n\n    The optimal schedule is obtained by sorting the jobs by their deadlines\n    (earliest deadline first) and running them in that order without idle time.\n    \"\"\"\n    if not jobs:\n        return 0\n\n    # Sort jobs by deadline; ties are broken by duration (longest first) wh"
+    },
+    {
+      "id": "minimum_max_lateness",
+      "rep": 2,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 289,
+      "seconds": 3.5,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert minimum_max_lateness([(3, 6), (2, 8), (1, 9), (4, 9), (3, 14), (2, 15)]) == 1\\nassert minimum_max_lateness([]) == 0\\nassert minimum_max_lateness([(5, 3)]) == 2\\nassert minimum_max_lateness([(1, 10), (1, 20)]) == -9\\nassert minimum_max_lateness([(4, 100), (1, 1)]) == 0\\nassert minimum_max_lateness([(2, 5), (3, 5)]) == 0\\n', ns)\n  File \"<string>\", line 5, in <module>\nA\n--code-head--\ndef minimum_max_lateness(jobs):\n    \"\"\"Return the minimum possible maximum lateness over all jobs.\n\n    Each job is a (duration, deadline) pair with a positive integer duration\n    and an integer deadline. All jobs are available at time 0 and must run\n    without overlap on one machine; idle time is allowed. A job finishing at\n    time t has lateness t - deadline, which may be negative. For an emp"
+    },
+    {
+      "id": "repeating_positional_cycle_length",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 300,
+      "seconds": 3.7,
+      "detail": ""
+    },
+    {
+      "id": "repeating_positional_cycle_length",
+      "rep": 1,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 239,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "repeating_positional_cycle_length",
+      "rep": 2,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 182,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "min_swaps_to_sorted",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 157,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "min_swaps_to_sorted",
+      "rep": 1,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 137,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "min_swaps_to_sorted",
+      "rep": 2,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 157,
+      "seconds": 1.9,
+      "detail": ""
+    }
+  ]
+}

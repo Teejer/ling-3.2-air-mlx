@@ -71,6 +71,54 @@ def extract_code(text):
     return "\n".join(lines)
 
 
+# Sharpening layer. author_problems.py --suite-audit finds wrong programs that still pass
+# a problem's asserts; the extra asserts live here rather than in problems.py because
+# intake.py --promote appends to PROBLEMS at EOF and the sharpening must stay one
+# reviewable, revertible file. Held-out ids are excluded at generation time.
+try:
+    from tests_extra import EXTRA
+except ImportError:
+    EXTRA = {}
+
+
+def sharpening_fingerprint():
+    """What the suite actually enforced, so a result file can never be ambiguous about it.
+
+    Scores before the sharpening layer are not comparable per problem, so every run records
+    which layer it was scored under.
+    """
+    import hashlib
+
+    blob = "".join(f"{k}\n{v}" for k, v in sorted(EXTRA.items())).encode()
+    return dict(problems=len(EXTRA),
+                asserts=sum(len(x.strip().splitlines()) for x in EXTRA.values()),
+                sha256=hashlib.sha256(blob).hexdigest()[:12])
+
+
+def tests_of(prob):
+    """The tests a solution is actually scored against."""
+    extra = EXTRA.get(prob["id"], "")
+    return prob["tests"] if not extra else prob["tests"].rstrip() + "\n" + extra
+
+
+def check_suite(problems):
+    """Refuse to score if any effective test block fails to COMPILE.
+
+    A malformed tests_extra.py once turned every appended assert into one physical line
+    (`== -1assert ...`), and 7 good solutions were recorded as SyntaxError because the
+    harness execs the tests. A broken instrument must fail loudly, before the GPU work,
+    not silently as model failures.
+    """
+    bad = []
+    for p in problems:
+        try:
+            compile(tests_of(p), f"<tests {p['id']}>", "exec")
+        except SyntaxError as e:
+            bad.append(f"{p['id']}: {e.msg} at line {e.lineno}")
+    if bad:
+        sys.exit("suite is broken, refusing to score:\n  " + "\n  ".join(bad))
+
+
 def run_tests(workdir, code, tests):
     sol = Path(workdir, "sol.py")
     sol.write_text(code)
@@ -99,8 +147,11 @@ except Exception as e:
 """
     Path(workdir, "harness.py").write_text(harness)
     try:
+        # -B: never reuse a cached sol.pyc. PEP 552 timestamp invalidation stores the
+        # source mtime in whole SECONDS plus the size, so two candidate solutions of the
+        # same length written in the same second make python import the PREVIOUS one.
         p = subprocess.run(
-            [sys.executable, "harness.py"], cwd=workdir,
+            [sys.executable, "-B", "harness.py"], cwd=workdir,
             capture_output=True, text=True, timeout=25,
         )
     except subprocess.TimeoutExpired:
@@ -149,7 +200,11 @@ def main():
     if args.expect and args.expect.lower() not in model.lower():
         sys.exit(f"loaded model {model!r} does not contain {args.expect!r} — refusing")
     slug = re.sub(r"[^a-zA-Z0-9.+-]", "_", model)
+    check_suite(PROBLEMS)
+    sharp = sharpening_fingerprint()
     print(f"model: {model}" + (f"  extra: {extra}" if extra else ""))
+    print(f"suite: {len(PROBLEMS)} problems, {sharp['asserts']} sharpening asserts over "
+          f"{sharp['problems']} problems [{sharp['sha256']}]")
 
     probs = PROBLEMS
     if args.tier:
@@ -204,7 +259,7 @@ def main():
                     if not code:
                         continue
                     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
-                        status, _ = run_tests(wd, code, prob["tests"])
+                        status, _ = run_tests(wd, code, tests_of(prob))
                     norm = re.sub(r"\s+", " ", code).strip()
                     if status != "PASS" or norm in seen_codes:
                         continue
@@ -264,7 +319,7 @@ def main():
             usage = resp.get("usage") or {}
             secs = time.time() - t0
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
-                status, detail = run_tests(wd, code, prob["tests"]) if code else ("NO_CODE", "")
+                status, detail = run_tests(wd, code, tests_of(prob)) if code else ("NO_CODE", "")
             ok = status == "PASS"
             passed += ok
             results.append(dict(
@@ -284,6 +339,7 @@ def main():
     path.write_text(json.dumps(dict(
         model=model, base_url=args.base_url, temperature=args.temperature,
         max_tokens=args.max_tokens, extra=extra, passed=passed, total=len(results),
+        sharpening=sharp,
         results=results,
     ), indent=2))
     print(f"\n{passed}/{len(results)} passed -> {path}")
