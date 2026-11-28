@@ -38,6 +38,7 @@ import itertools
 import json
 import random
 import re
+import string
 import subprocess
 import sys
 import time
@@ -297,6 +298,184 @@ def run_cases(wd, src, fname, cases):
         return [["unparsable", line[-1][:120]]]
 
 
+# --------------------------------------------------------- declared input domains
+# A probe only PROVES something when the prompt covers it. Outside the declared domain the
+# reference is free to return anything at all — `min_swaps_to_sorted` promises distinct
+# integers and answers [7, 7, 7] with 1, `max_product_after_cut` says 2 <= n and its n = 1
+# value is an accident of the rank map. Deriving gold from such a probe writes an assert that
+# fails correct programs, which is worse than a soft suite. So each entry below is
+# transcribed from the problem's own prompt text, and:
+#
+#   * a probe that violates its entry is dropped — it cannot make a verdict;
+#   * a problem with no entry has an UNDECLARED domain: divergences there are reported but
+#     never sharpened, because nobody has written down what the function owes.
+#
+# These are also deliberately tighter than the prose where prose is silent (a probe cap of a
+# few hundred cells). Tighter never produces an unfair assert; looser does.
+def _isint(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _ilist(xs, lo=None, hi=None, maxlen=400, distinct=False):
+    return (isinstance(xs, list) and len(xs) <= maxlen
+            and all(_isint(v) and (lo is None or v >= lo) and (hi is None or v <= hi)
+                    for v in xs)
+            and (not distinct or len(set(xs)) == len(xs)))
+
+
+def _strgrid(rows, chars, max_side=60, nonempty=True):
+    """A rectangular grid of single-character cells, '' and [[]] handled per `nonempty`."""
+    if not isinstance(rows, list) or not all(isinstance(r, str) for r in rows):
+        return False
+    if nonempty and (not rows or any(not r for r in rows)):
+        return False
+    if any(len(r) != len(rows[0]) for r in rows):
+        return False
+    if max(len(rows), rows and len(rows[0]) or 0) > max_side:
+        return False
+    return all(set(r) <= set(chars) for r in rows)
+
+
+def _intgrid(m, values=None, max_side=30):
+    if not isinstance(m, list) or not all(isinstance(r, list) for r in m):
+        return False
+    if any(len(r) != len(m[0]) for r in m):
+        return False
+    if max(len(m), len(m[0]) if m else 0) > max_side:
+        return False
+    return all(_isint(v) and (values is None or v in values) for r in m for v in r)
+
+
+def _pairs(xs, maxn=1000, dur_positive=False):
+    return (isinstance(xs, list) and len(xs) <= maxn
+            and all(isinstance(t, tuple) and len(t) == 2 and all(_isint(v) for v in t)
+                    and (not dur_positive or t[0] > 0) for t in xs))
+
+
+DOMAIN = {
+    # prompt: "the next lexicographic permutation of the list (duplicates allowed)"
+    "next_perm": lambda a: len(a) == 1 and _ilist(a[0], maxlen=20),
+    # prompt: two strings, single-character edits
+    "edit_distance": lambda a: (len(a) == 2 and all(isinstance(x, str) and len(x) <= 200
+                                                    and x.isascii() for x in a)),
+    # prompt: "coins unlimited supply", amount to make. Values are denominations: a 0 or
+    # negative coin is not covered by the prose, so it is out (that is what killed the
+    # coin_change([8, 0, 0], 4) assert — its gold was the reference's opinion, not the spec's)
+    "coin_change": lambda a: (len(a) == 2 and _ilist(a[0], lo=1, hi=10000, maxlen=20)
+                              and _isint(a[1]) and 0 <= a[1] <= 10000),
+    # prompt: "the digit string s", 4 parts, each 0-255, no leading zeros
+    "restore_ips": lambda a: (len(a) == 1 and isinstance(a[0], str) and len(a[0]) <= 20
+                              and all(c in "0123456789" for c in a[0])),
+    # prompt: "the (possibly non-square) matrix m"
+    "spiral_order": lambda a: len(a) == 1 and _intgrid(a[0]),
+    # prompt: integers, empty input allowed, negative limit allowed (answer 0)
+    "longest_bounded_window": lambda a: (len(a) == 2 and _ilist(a[0], maxlen=200)
+                                         and _isint(a[1])),
+    # prompt: pairs of integers, "Raise ValueError if either denominator is zero" — a raise is
+    # not assertable with ==, so a zero denominator may not be used as a probe
+    "fraction_add": lambda a: (len(a) == 2 and all(isinstance(t, tuple) and len(t) == 2
+                                                   and all(_isint(v) for v in t) and t[1] != 0
+                                                   for t in a)),
+    # prompt: "for an integer n with 2 <= n <= 1000"
+    "max_product_after_cut": lambda a: len(a) == 1 and _isint(a[0]) and 2 <= a[0] <= 1000,
+    # prompt: "nonempty rectangular grid of strings containing only '.' and '#', nonnegative
+    # k", and "both [start and finish] are guaranteed open"
+    "grid_wall_escape": lambda a: (len(a) == 2 and _strgrid(a[0], ".#") and _isint(a[1])
+                                   and a[1] >= 0 and a[0][0][0] == "."
+                                   and a[0][-1][-1] == "."),
+    # prompt: "rectangular list of rows of 0/1 ints", [] and [[]] are 0 islands
+    "count_islands": lambda a: len(a) == 1 and _intgrid(a[0], values=(0, 1)),
+    # prompt: "Text contains only lowercase ASCII letters", pattern adds ? and *, "Inputs are
+    # guaranteed valid", both at most 1000
+    "glob_full_match": lambda a: (len(a) == 2
+                                  and isinstance(a[0], str) and len(a[0]) <= 1000
+                                  and set(a[0]) <= set(string.ascii_lowercase)
+                                  and isinstance(a[1], str) and len(a[1]) <= 1000
+                                  and set(a[1]) <= set(string.ascii_lowercase + "?*")),
+    # prompt: "nonempty list of integers ... at most 1000 elements"; empty -> None is pinned
+    "max_product_slice": lambda a: len(a) == 1 and _ilist(a[0], maxlen=1000),
+    # prompt: "|numerator|, |denominator| <= 1000", ZeroDivisionError excluded as above
+    "repeating_decimal": lambda a: (len(a) == 2 and all(_isint(v) and abs(v) <= 1000 for v in a)
+                                    and a[1] != 0),
+    # prompt: "words is a list of nonempty lowercase ASCII strings, width is an integer, at
+    # most 1000 words and 1000 total letters"; ValueError when width <= 0 or a word is longer
+    "min_ragged_wrap": lambda a: (len(a) == 2 and isinstance(a[0], list) and len(a[0]) <= 1000
+                                  and all(isinstance(w, str) and w
+                                          and set(w) <= set(string.ascii_lowercase)
+                                          for w in a[0])
+                                  and sum(len(w) + 1 for w in a[0]) <= 1200
+                                  and _isint(a[1]) and a[1] > 0
+                                  and all(len(w) <= a[1] for w in a[0])),
+    # prompt: "nonempty rectangular grid ... exactly one S and one T", cells . # a-c A-C,
+    # "at most 1000 cells"
+    "grid_keys_shortest_path": lambda a: (len(a) == 1 and _strgrid(a[0], ".#STabcABC", 40)
+                                          and sum(r.count("S") for r in a[0]) == 1
+                                          and sum(r.count("T") for r in a[0]) == 1
+                                          and len(a[0]) * len(a[0][0]) <= 1000),
+    # prompt: "0 <= rows, cols <= 8"
+    "count_grid_independent_sets": lambda a: (len(a) == 2
+                                              and all(_isint(v) and 0 <= v <= 8 for v in a)),
+    # prompt: "0 <= stones <= 1000 and moves is a nonempty list of distinct positive integers"
+    "first_winning_subtraction_move": lambda a: (len(a) == 2 and _isint(a[0])
+                                                 and 0 <= a[0] <= 1000
+                                                 and _ilist(a[1], lo=1, maxlen=50, distinct=True)),
+    # prompt: "at most 1000 jobs ... (duration, deadline) pair with positive integer duration
+    # and an integer deadline"; empty list -> 0 is pinned
+    "minimum_max_lateness": lambda a: len(a) == 1 and _pairs(a[0], dur_positive=True),
+    # prompt: "the smallest nonnegative integer whose decimal representation has exactly d
+    # digits and whose digits sum to s, or -1 if no such integer exists. Here 1 <= d <= 1000
+    # and s >= 0". s above 9d is in-domain (the answer is -1); the cap below is a probe budget,
+    # not a claim about the problem, and tighter caps never produce an unfair assert.
+    "smallest_fixed_digit_sum": lambda a: (len(a) == 2 and _isint(a[0]) and 1 <= a[0] <= 1000
+                                           and _isint(a[1]) and 0 <= a[1] <= 9000),
+}
+
+
+def domain_status(pid, argvals):
+    """True / False / None: inside the declared domain, outside it, or nobody declared one.
+
+    A probe shaped nothing like the function's inputs (an empty grid indexed at [0][0]) is
+    simply not in the domain, so shape errors mean False. A NameError or SyntaxError inside the
+    validator is a bug in THIS file, and swallowing that turned every probe for a problem into
+    "undeclared" — which reads as evidence and is nothing of the sort — so it is re-raised.
+    """
+    check = DOMAIN.get(pid)
+    if check is None:
+        return None
+    try:
+        return bool(check(tuple(argvals)))
+    except (TypeError, IndexError, KeyError, AttributeError, ValueError):
+        return False
+    # anything else (NameError, ZeroDivisionError-free...) is a broken entry: let it crash
+
+
+def check_domains():
+    """Every DOMAIN entry must accept its own problem's existing cases.
+
+    If a domain check rejects a case the suite already ships, the check misreads the prompt (or
+    the shipped case violates the stated spec — either way, the audit for that problem is
+    built on sand). Run before any audit or emit; silent-zero was the failure mode.
+    """
+    bad = []
+    for pid in sorted(DOMAIN):
+        prob = next((p for p in PROBLEMS if p["id"] == pid), None)
+        if prob is None:
+            bad.append(f"{pid}: no such problem (renamed id in DOMAIN?)")
+            continue
+        fname = func_name(prob)
+        own = cases_from(prob["tests"], fname)
+        if not own:
+            bad.append(f"{pid}: no literal cases to check the domain against")
+            continue
+        for a in own:
+            st = domain_status(pid, a)
+            if st is not True:
+                bad.append(f"{pid}: rejects its own case {repr(a)[:60]} (status {st})")
+    if bad:
+        raise SystemExit("DOMAIN is wrong, refusing to audit:\n  " + "\n  ".join(bad))
+    return len(DOMAIN)
+
+
 # ------------------------------------------------------------------ mutant verdicts
 def mutate_verdict(c, args, tests=None):
     """Classify each perturbation of the reference as KILLED / GENUINE / EQUIVALENT.
@@ -314,10 +493,26 @@ def mutate_verdict(c, args, tests=None):
       equiv     no divergence found among the probes (not held against the suite)
     """
     tests = c["tests"] if tests is None else tests
-    fname = func_name(c)
+    fname, pid = func_name(c), c["id"]
     base = cases_from(tests, fname)
-    probes = probe_args(base, args.seed, args.probes) + fuzz_cases(base, args.seed, args.fuzz)
-    killed = genuine = equiv = silent = 0
+    tiered = ([(a, "own") for a in base]
+              + [(a, "perturbed") for a in probe_args(base, args.seed, args.probes)[len(base):]]
+              + [(a, "fuzz") for a in fuzz_cases(base, args.seed, args.fuzz)])
+    # an out-of-domain probe is not evidence: the reference owes nothing there. An UNDECLARED
+    # probe is kept, so the audit still reports what it found, but nothing derived from it may
+    # become an assert (see DOMAIN).
+    probes, tiers, declared, seen = [], [], [], set()
+    for a, tier in tiered:
+        key = repr(a)
+        if key in seen:
+            continue
+        if domain_status(pid, a) is False:
+            continue
+        seen.add(key)
+        probes.append(a)
+        tiers.append(tier)
+        declared.append(domain_status(pid, a) is True)
+    killed = genuine = undeclared = equiv = silent = 0
     proposals = []
     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
         gold = run_cases(wd, c["ref"], fname, probes) if probes else []
@@ -343,14 +538,19 @@ def mutate_verdict(c, args, tests=None):
                     silent += 1
             else:
                 genuine += 1
-                proposals.append((label, hit[1], hit[2][1]))   # hit[2] == ["ok", repr]
-    return dict(killed=killed, genuine=genuine, equiv=equiv, silent=silent,
-                nprobes=len(probes), ncases=len(base), proposals=proposals)
+                if not declared[hit[0]]:
+                    undeclared += 1
+                # the evidence, not just the tally: probe, the reference's answer, the mutant's
+                # answer, and the mutant source, so a reader can re-run the claim years later
+                proposals.append(dict(label=label, tier=tiers[hit[0]], declared=declared[hit[0]],
+                                      args=hit[1], gold=hit[2][1], mutant=msrc))
+    return dict(killed=killed, genuine=genuine, genuine_undeclared=undeclared, equiv=equiv,
+                silent=silent, nprobes=len(probes), ncases=len(base), proposals=proposals)
 
 
 def assert_for(fname, proposal):
     """A proposed extra assert for one proven-divergent mutant, or None if unreadable."""
-    _label, argvals, gold_repr = proposal
+    argvals, gold_repr = proposal["args"], proposal["gold"]
     stmt = f"assert {fname}({', '.join(repr(x) for x in argvals)}) == {gold_repr}"
     if len(stmt) > 150:
         return None
@@ -386,7 +586,13 @@ def ordering_only(gold_repr, res_repr):
 
 
 def strengthen(c, args):
-    """Patch a soft suite: one assert per proven-divergent mutant, verified to kill it."""
+    """Patch a soft suite: one assert per proven-divergent mutant, verified to kill it.
+
+    Out-of-domain proposals are already gone (mutate_verdict drops them). What remains may
+    still come from a problem whose domain nobody wrote down in DOMAIN — that is allowed here,
+    because this path ends in a human reading a diff, but the count is returned so the caller
+    can say out loud how much of the new gold rests on the reference's opinion alone.
+    """
     before = mutate_verdict(c, args)
     fname = func_name(c)
     added = []
@@ -398,6 +604,13 @@ def strengthen(c, args):
         return c["tests"], [], before
     new_tests = c["tests"].rstrip() + "\n" + "\n".join(added) + "\n"
     return new_tests, added, mutate_verdict(c, args, tests=new_tests)
+
+
+def undeclared_note(pid, proposals):
+    """How much of this problem's new gold has no declared domain behind it."""
+    if pid in DOMAIN or not proposals:
+        return ""
+    return f"  [domain undeclared: {len(proposals)} asserts rest on the reference alone]"
 
 
 # ------------------------------------------------------------------------- scoring
@@ -430,6 +643,7 @@ def audit_one(c, pool, args):
     tot = v["killed"] + v["genuine"] + v["equiv"]
     stats.update(killed=v["killed"], genuine=v["genuine"], equiv=v["equiv"],
                  silent=v["silent"], nprobes=v["nprobes"], ncases=v["ncases"],
+                 genuine_undeclared=v["genuine_undeclared"],
                  kill=v["killed"] / tot if tot else 0.0)
     stats["_proposals"] = v["proposals"]      # raw objects; never JSON-serialised
     if v["genuine"] > args.max_genuine:
@@ -443,7 +657,7 @@ def suite_audit(args):
     import inspect
 
     import references as R
-    pool, rows, proposals = PROBLEMS, [], {}
+    pool, rows, proposals, evidence = PROBLEMS, [], {}, {}
     imports = "\n".join(l for l in Path(__file__).with_name("references.py").read_text()
                           .splitlines() if re.match(r"(import |from )", l))
     todo = [p for p in pool if callable(getattr(R, p["id"], None))]
@@ -451,12 +665,18 @@ def suite_audit(args):
     for p in todo:
         c = dict(p, ref=imports + "\n\n" + inspect.getsource(getattr(R, p["id"])))
         reasons, st = audit_one(c, pool, args)
-        seen_s = []
+        seen_s, decl_s, ev = [], [], []
         for x in st.get("_proposals", []):
             s = assert_for(func_name(c), x)
-            if s and s not in seen_s:
-                seen_s.append(s)
-        proposals[p["id"]] = seen_s
+            if not s or s in seen_s:
+                continue
+            seen_s.append(s)
+            if x["declared"]:
+                decl_s.append(s)
+            ev.append(dict(assert_stmt=s, tier=x["tier"], declared=x["declared"],
+                           args=repr(x["args"]), gold=x["gold"], mutant=x["mutant"]))
+        proposals[p["id"]] = decl_s          # only in-domain, declared gold may be sharpened
+        evidence[p["id"]] = ev
         rows.append((p["id"], st, bool(reasons)))
         if "killed" not in st:
             print(f"  DEAD {p['id']:36s} reference does not satisfy its own tests: "
@@ -465,14 +685,20 @@ def suite_audit(args):
         flag = "WEAK" if any(r.startswith("WEAK") for r in reasons) else (
             "note" if reasons else "ok  ")
         print(f"  {flag} {p['id']:36s} asserts={st['asserts']:>2} killed={st['killed']:>2} "
-              f"genuine={st['genuine']:>2} equiv={st['equiv']:>2} order-only={st['silent']:>2} "
-              f"probes={st['nprobes']:>3} -> {len(proposals[p['id']])} proposed")
+              f"genuine={st['genuine']:>2}({st['genuine'] - st['genuine_undeclared']} in-domain) "
+              f"equiv={st['equiv']:>2} order-only={st['silent']:>2} "
+              f"probes={st['nprobes']:>3} -> {len(proposals[p['id']])} sharpenable")
     sharp = [r for r in rows if "killed" in r[1]]
     dead = [r[0] for r in rows if "killed" not in r[1]]
     weak = [r for r in sharp if r[1]["genuine"] > args.max_genuine]
+    proven = [r for r in sharp if r[1]["genuine"] - r[1]["genuine_undeclared"] > args.max_genuine]
     print(f"\n{len(weak)}/{len(sharp)} audited problems ACCEPT proven-wrong programs")
     print(f"{sum(r[1]['genuine'] for r in sharp)} proven-divergent wrong programs "
           f"pass the suite as a whole")
+    print(f"  of those, {sum(r[1]['genuine'] - r[1]['genuine_undeclared'] for r in sharp)} "
+          f"diverge on inputs the prompt actually declares, over {len(proven)} problems;")
+    print(f"  the rest diverge only where no domain is written down in DOMAIN, so the "
+          f"reference's answer there is not a spec — they stay unsharpened")
     if dead:
         print(f"{len(dead)} references do not satisfy their own tests: {dead}")
     out = Path(args.out or "suite-sharpness.json")
@@ -480,24 +706,92 @@ def suite_audit(args):
         args=dict(mutants=args.mutants, probes=args.probes, fuzz=args.fuzz,
                   max_genuine=args.max_genuine, seed=args.seed),
         audited=[r[0] for r in sharp], weak=[r[0] for r in weak], dead_references=dead,
+        proven_weak=[r[0] for r in proven],
+        # NOTE `weak` counts every divergence, including on inputs with no declared domain,
+        # because that is what the authoring gate has always used: a freshly authored problem
+        # has no DOMAIN entry, so narrowing `weak` to declared-only would make the gate pass
+        # every new problem on day one. `proven_weak` is the defensible statement about the
+        # frozen suite; `weak` stays the conservative flag for review.
         per_problem={i: dict(asserts=s["asserts"], killed=s["killed"], genuine=s["genuine"],
+                             genuine_in_domain=s["genuine"] - s["genuine_undeclared"],
                              equiv=s["equiv"], silent=s["silent"]) for i, s, _ in sharp},
-        proposed_asserts=proposals), indent=1))
+        proposed_asserts=proposals, evidence=evidence), indent=1))
     print(f"report -> {out}")
     print("proposed asserts are DERIVED FROM THE REFERENCE: before adding one, check the "
           "prompt really pins that output down — tie-breaks and undefined edges must not be "
           "locked in or the suite starts failing correct alternative solutions.")
     if args.emit_extra:
-        emit_extra(proposals, args)
+        emit_extra(proposals, args, prior=load_prior(args.merge_from), evidence=evidence)
 
 
-def emit_extra(proposals, args):
+def from_report(args):
+    """Re-emit the layer from a stored audit report, without re-running the mutation search.
+
+    The audit is ~4 minutes of subprocess churn; deciding what the instrument enforces happens
+    more often than that, and a rule change (a new DOMAIN entry, say) should be applicable
+    against the evidence we already have. `proposed_asserts` was frozen under the DOMAIN table of
+    the day, so proposals are also re-derived from `evidence` — the stored mutant, probe and gold
+    — which lets a domain written down later revive an audit that was silent about it, and lets
+    every emitted assert be checked against the program it claims to kill.
+    """
+    rep = json.loads(Path(args.from_report).read_text())
+    proposals = {k: list(v) for k, v in (rep.get("proposed_asserts") or {}).items()}
+    if not proposals and not rep.get("evidence"):
+        raise SystemExit(f"{args.from_report} has no proposed_asserts or evidence")
+    by = {p["id"]: p for p in PROBLEMS}
+    revived = 0
+    for pid, rows in (rep.get("evidence") or {}).items():
+        prob = by.get(pid)
+        if prob is None:
+            continue
+        for e in rows:
+            try:
+                argvals = ast.literal_eval(e["args"])
+            except (ValueError, SyntaxError):
+                continue
+            stmt = assert_for(func_name(prob), dict(args=argvals, gold=e["gold"]))
+            if stmt and stmt not in proposals.setdefault(pid, []):
+                proposals[pid].append(stmt)
+                revived += 1
+    check_domains()
+    print(f"{revived} asserts re-derived from stored evidence (including domains added later)")
+    emit_extra(proposals, args, prior=load_prior(args.merge_from), evidence=rep.get("evidence"))
+
+
+def assert_domain_verdict(pid, stmt):
+    """Re-check an assert string against DOMAIN by parsing its argument tuple back out.
+
+    The layer is the last line of defence before a probe becomes law for every future run, so it
+    does not trust the audit's bookkeeping: whatever produced the statement, its arguments have
+    to sit inside the domain the prompt declares. False = outside it; None = we cannot tell
+    (no DOMAIN entry, or the call is not a literal we can read), and "cannot tell" never
+    becomes gold.
+    """
+    prob = next((p for p in PROBLEMS if p["id"] == pid), None)
+    if prob is None or pid not in DOMAIN:
+        return None
+    calls = cases_from(stmt, func_name(prob))
+    if not calls:
+        return None
+    return all(domain_status(pid, a) is True for a in calls)
+
+
+def emit_extra(proposals, args, prior=None, evidence=None):
     """Write the sharpening asserts into a tests_extra.py for run_eval to layer on.
 
-    Two asserts are refused on principle. A held-out problem is never sharpened: that set is
-    the frozen instrument deciding whether training helped, and moving it mid-experiment
-    would make every previous number incomparable. And a proposed assert is only written if
-    the reference passes the ENLARGED suite, so a proposal can never break a real problem.
+    An assert is refused on three grounds. A held-out problem is never sharpened: that set is
+    the frozen instrument deciding whether training helped, and moving it mid-experiment would
+    make every previous number incomparable. A probe outside DOMAIN is refused even if the
+    reference agrees with itself — outside the declared domain the reference's answer is not a
+    spec, and two of the 2026-11-28 asserts were dropped for exactly that reason
+    (`max_product_after_cut(1)`, `grid_wall_escape(['', 'y1:', 'x_1'], 8)`). And a problem with
+    no DOMAIN entry at all gets no new gold: if nobody has written down what the function owes,
+    nothing beyond its own shipped tests may be pinned. Finally an assert is only written if the
+    reference passes the ENLARGED suite, so a proposal can never break a real problem.
+
+    `prior` carries the existing layer forward: an assert is not required to still be needed by
+    a mutant to be worth keeping, only to be in-domain and true of the reference. Without this
+    the layer would drift every time the probe search happened to miss a mutant.
     """
     import inspect
 
@@ -507,26 +801,71 @@ def emit_extra(proposals, args):
     imports = "\n".join(l for l in Path(__file__).with_name("references.py").read_text()
                         .splitlines() if re.match(r"(import |from )", l))
     extra, kept, refused = {}, 0, []
-    for pid, stmts in proposals.items():
+    carry = {}
+    # union, not just the report's keys: a problem the mutation search happened to find nothing
+    # new for still needs its existing asserts re-validated, or the layer shrinks every time the
+    # probe search misses a mutant, and every shrink is a silent softening of the instrument.
+    for pid in sorted(set(proposals) | set(prior or {})):
+        stmts = proposals.get(pid, [])
         if pid in HOLDOUT_IDS:
-            refused.append((pid, "held out — the frozen set is not sharpened"))
+            if stmts or (prior or {}).get(pid):
+                refused.append((pid, "held out — the frozen set is not sharpened"))
             continue
         if pid not in by or not callable(getattr(R, pid, None)):
-            refused.append((pid, "no reference"))
+            if stmts or (prior or {}).get(pid):
+                refused.append((pid, "no reference to check gold against"))
+            continue
+        if pid not in DOMAIN:
+            n = len(stmts) + len((prior or {}).get(pid, []))
+            if n:
+                refused.append((pid, f"{n} asserts refused: no DOMAIN entry, so no probe here "
+                                     f"has a stated input contract"))
             continue
         prob = by[pid]
         have = {a.strip() for a in asserts(prob["tests"])}
         src = imports + "\n\n" + inspect.getsource(getattr(R, pid))
-        good = []
-        for s in stmts:
-            if s.strip() in have:
+        # an evidence row claims two things: this program is wrong, and this assert separates it.
+        # An assert that no longer separates is not evidence-backed, whatever else it pins, so
+        # the claim is re-checked here rather than trusted from the report.
+        must_kill = {}
+        for e in (evidence or {}).get(pid, []):
+            try:
+                av = ast.literal_eval(e["args"])
+            except (ValueError, SyntaxError):
+                continue
+            stmt = assert_for(func_name(prob), dict(args=av, gold=e["gold"]))
+            if stmt:
+                must_kill[stmt.strip()] = e["mutant"]
+        want = list(stmts) + list((prior or {}).get(pid, []))
+        good, seen = [], set()
+        for s in want:
+            s = s.strip()
+            if not s or s in have or s in seen:
+                continue
+            seen.add(s)
+            verdict = assert_domain_verdict(pid, s)
+            if verdict is False:
+                refused.append((pid, f"{s[:44]} -> probe is outside the declared domain"))
+                continue
+            if verdict is None:
+                refused.append((pid, f"{s[:44]} -> arguments not checkable against DOMAIN"))
                 continue
             enlarged = prob["tests"].rstrip() + "\n" + "\n".join(good) + "\n" + s + "\n"
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                 st, _ = run_tests(wd, src, enlarged)
             if st == "PASS":
+                victim = must_kill.get(s)
+                if victim is not None:
+                    with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+                        mst, _ = run_tests(wd, victim, enlarged)
+                    if mst == "PASS":
+                        refused.append((pid, f"{s[:44]} -> keeps PASSing the mutant it "
+                                             f"claims to kill"))
+                        continue
                 good.append(s)
                 kept += 1
+                if s not in [x.strip() for x in stmts]:
+                    carry[pid] = carry.get(pid, 0) + 1
             else:
                 refused.append((pid, f"{s[:44]} -> {st}"))
         if good:
@@ -540,11 +879,20 @@ def emit_extra(proposals, args):
         "score PASS.\nOrdering-only divergences — tie-breaks the prompt never pins down — were "
         "dropped on\npurpose, because a test that locks in an unspecified tie-break fails "
         "correct\nalternative solutions, which is a worse benchmark than a soft one.\n\n"
+        "Every probe here is inside the input domain its prompt declares (the DOMAIN table in\n"
+        "author_problems.py). That rule is what removed `max_product_after_cut(1) == 1` (the\n"
+        "prompt says 2 <= n) and `grid_wall_escape(['', 'y1:', 'x_1'], 8) == -1` (the prompt\n"
+        "says a rectangular grid of '.' and '#'): outside the domain the reference is free to\n"
+        "answer anything, so its output there is not a specification and pinning it would fail\n"
+        "correct programs. A problem with no DOMAIN entry gets no new gold for the same reason.\n\n"
         "Held-out problems are deliberately absent: that set stays frozen so round-to-round\n"
         "comparisons mean something. Regenerate with\n"
-        "  python author_problems.py --suite-audit --emit-extra tests_extra.py\n"
+        "  python author_problems.py --suite-audit --out reports/suite-sharpness.json\n"
+        "  python author_problems.py --from-report reports/suite-sharpness.json \\\n"
+        "      --emit-extra tests_extra.py        # carries the surviving layer forward\n"
         "Scores produced before this layer are in results/*-104.json and are not comparable\n"
-        "per problem.\n\"\"\"\n\nEXTRA = {\n")
+        "per problem. run_eval refuses to score at all if any block here fails to compile.\n"
+        "\"\"\"\n\nEXTRA = {\n")
     for k in sorted(extra):
         body += f"    {k!r}: (\n"
         # json.dumps per line: escapes quotes/backslashes AND keeps the trailing newline,
@@ -561,9 +909,29 @@ def emit_extra(proposals, args):
         assert v.count("\n") == len(v.strip().splitlines()), f"{k}: lines concatenated"
         joined = by[k]["tests"].rstrip() + "\n" + v     # and must survive being appended
         compile(joined, f"<tests {k}>", "exec")
-    print(f"\n{dest.name}: {len(extra)} problems, {kept} asserts; refused {len(refused)}")
+    print(f"\n{dest.name}: {len(extra)} problems, {kept} asserts "
+          f"({sum(carry.values())} carried from the previous layer); refused {len(refused)}")
     for pid, why in refused:
-        print(f"    {pid:32s} {why[:70]}")
+        print(f"    {pid:32s} {why[:78]}")
+
+
+def load_prior(path):
+    """The existing layer, so regeneration keeps what is still defensible.
+
+    An assert does not have to still be needed by a mutant to be worth keeping — it has to be
+    in-domain and true of the reference. Re-deriving from scratch every time would let the layer
+    shrink whenever the probe search happened to miss a mutant, and every shrink is a silent
+    softening of the instrument.
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        p = Path(__file__).parent / p
+    if not p.exists():
+        print(f"  (no previous layer at {p}: writing from the audit alone)")
+        return {}
+    ns = {}
+    exec(compile(p.read_text(), str(p), "exec"), ns)
+    return {k: v.strip().splitlines() for k, v in ns["EXTRA"].items()}
 
 
 # -------------------------------------------------------------------------- author
@@ -622,6 +990,52 @@ def parse_array(text):
 
 
 # ---------------------------------------------------------------------------- main
+def closure_check(args):
+    """Re-run every PROVEN-wrong mutant from an audit report against the suite as it stands.
+
+    "The suite accepts 37 wrong programs" and "the sharpening layer closes them" are the same
+    measurement taken twice, so the second one has to be reproducible from stored evidence
+    instead of from what I remember the terminal saying. Each row in `evidence` is a mutant that
+    was accepted by the old suite and shown to compute a different answer on an in-domain
+    input; anything still PASS here is a hole the layer did not close.
+    """
+    from run_eval import tests_of
+    rep = json.loads(Path(args.closure).read_text())
+    ev = rep.get("evidence")
+    if not ev:
+        raise SystemExit(f"{args.closure} has no `evidence` — re-run --suite-audit with a "
+                         f"version of this file that stores mutant sources")
+    by = {p["id"]: p for p in PROBLEMS}
+    from problems import HOLDOUT_IDS
+    tot = still_open = held = 0
+    open_by = {}
+    with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+        for pid, rows in ev.items():
+            prob = by.get(pid)
+            if prob is None:
+                continue
+            for e in rows:
+                tot += 1
+                st, _ = run_tests(wd, e["mutant"], tests_of(prob))
+                if st == "PASS":
+                    if pid in HOLDOUT_IDS:
+                        held += 1           # knowingly soft: the frozen set is not sharpened
+                    else:
+                        still_open += 1
+                        open_by.setdefault(pid, []).append(e["assert_stmt"])
+    print(f"{tot} proven-wrong programs stored in {args.closure}")
+    print(f"{held} of them live on HELD-OUT problems, which are deliberately not sharpened")
+    tot -= held
+    print(f"{still_open} still accepted by the suite as it stands -> "
+          f"{tot - still_open} closed ({(tot - still_open) / max(1, tot):.0%} of the "
+          f"sharpenable set)")
+    if open_by:
+        print("not closed:")
+        for pid, ss in sorted(open_by.items()):
+            print(f"  {pid}: {len(ss)}  e.g. {ss[0][:90]}")
+    return still_open
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--author", action="store_true")
@@ -629,6 +1043,15 @@ def main():
     ap.add_argument("--strengthen", metavar="FILE")
     ap.add_argument("--suite-audit", action="store_true",
                     help="measure the sharpness of problems.py itself")
+    ap.add_argument("--closure", metavar="REPORT.json",
+                    help="re-run the proven-wrong mutants stored in a suite-audit report "
+                         "against the suite as it stands, and count what is still accepted")
+    ap.add_argument("--check-domains", action="store_true",
+                    help="verify every DOMAIN entry accepts its own problem's shipped cases")
+    ap.add_argument("--from-report", metavar="REPORT.json",
+                    help="emit the layer from a stored suite-audit report, no mutation search")
+    ap.add_argument("--merge-from", default="tests_extra.py",
+                    help="the layer to carry forward (--from-report / --emit-extra)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--emit-extra", metavar="FILE",
                     help="write the accepted sharpening asserts here (tests_extra.py)")
@@ -684,8 +1107,21 @@ def main():
         print(f"wrote {len(cands)} -> {dest}\nnext: python author_problems.py --audit {dest}")
         return
 
+    if args.closure:
+        closure_check(args)
+        return
+
+    if args.from_report:
+        from_report(args)
+        return
+
+    if args.check_domains:
+        print(f"{check_domains()} DOMAIN entries agree with their own problems' shipped cases")
+        return
+
     if args.suite_audit:
         args.allow_known_ids = True          # auditing the suite against itself
+        check_domains()                      # a validator that rejects its own suite is a bug
         suite_audit(args)
         return
 
@@ -697,7 +1133,7 @@ def main():
               f"tolerates {args.max_genuine} proven-wrong survivors, "
               f"jaccard <= {args.max_sim}, {args.mutants} mutants, "
               f"{args.probes}+{args.fuzz} probes)\n")
-        ok, bad = [], []
+        ok, bad, undeclared_sharpened = [], [], []
         for c in cands:
             reasons, st = audit_one(c, PROBLEMS, args)
             added = []
@@ -721,11 +1157,19 @@ def main():
             print(f"  {flag} {c.get('id', '?'):36s} asserts={st.get('asserts', '-'):>2} "
                   f"killed={st.get('killed', '-'):>2} genuine={st.get('genuine', '-'):>2} "
                   f"equiv={st.get('equiv', '-'):>2}"
-                  + (f"  +{len(added)} asserts" if added else ""))
+                  + (f"  +{len(added)} asserts" if added else "")
+                  + (undeclared_note(c.get("id", ""), added) if added else ""))
+            if added and c.get("id") not in DOMAIN:
+                undeclared_sharpened.append(c.get("id"))
             for r in reasons:
                 print(f"        - {r}")
             (ok if not reasons else bad).append((c, reasons) if reasons else c)
         print(f"\nsurvivors {len(ok)}/{len(cands)}")
+        if undeclared_sharpened:
+            print(f"{len(undeclared_sharpened)} of them had asserts added whose input domain is not "
+                  f"in DOMAIN: {undeclared_sharpened}\n"
+                  f"  read each prompt and add a predicate there before promoting: an assert "
+                  f"whose input the prompt does not cover is a coin flip wearing a gold label.")
         if args.out and ok:
             dest = Path(args.out)
             dest.write_text(json.dumps(ok, indent=1))
