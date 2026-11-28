@@ -269,11 +269,41 @@ hit this because they ran right after an eval that had just read the same files.
 4. **Greedy is deterministic, so a single sample cannot separate "solid" from "lucky".**
    At temp 0.3 with 3 samples per problem: r3e is **82 robust PASS / 17 borderline / 5 robust
    FAIL**, the untrained pack **72 / 23 / 9**. Eleven of r3e's 92 greedy passes were coin
-   flips — 12% of the headline. Majority-of-3 gives the distillation its first p-value:
-   **16 problems gained, 6 lost, McNemar p = 0.052**. Not proof, but it is the first number
-   that is not just two scores subtracted. The 5 robust fails
+   flips — 12% of the headline.
+   Two paired tests, and they answer different questions (`scoreboard.py` prints both):
+
+   | question                                             | result                    |
+   |------------------------------------------------------|---------------------------|
+   | does the LoRA make solutions **reliable**? (all 3 reps) | 16 vs 6, McNemar p = 0.052 |
+   | does it change **which** problems are solved? (majority) | 8 vs 6, McNemar p = 0.79 |
+
+   At greedy the arms are 92 vs 83; at majority-of-3 sampling they are 90 vs 88, because
+   sampling lifts the untrained pack far more than it lifts the LoRA. Read together: what
+   training demonstrably bought is **reliability** — problems that used to pass 2 times in 3
+   now pass 3 — while its effect on the solved-set under sampling is not separable from
+   noise. (An earlier draft of this section called the 16-vs-6 number "majority-of-3". It
+   was not: the code compared 3-of-3 while saying majority. Same data, different claim, and
+   the label decided whether the result looked significant — which is why the test name is
+   now printed by the tool instead of by me.)
+   The 5 problems that fail under sampling as well as greedy
    (`render_escaped_template`, `decode_nested_repeat`, `shortest_threshold_slice`,
    `directed_euler_walk`, `expand_counted_pattern`) are the only real capability targets.
+   Cross-tabulating the two arms (rows r3e, columns control) says more than either score:
+
+   |                | ctl robust | ctl borderline | ctl dead |
+   |----------------|-----------:|---------------:|---------:|
+   | **r3e robust** |         66 |             15 |        1 |
+   | **r3e border** |          6 |              6 |        5 |
+   | **r3e dead**   |          0 |              2 |        3 |
+
+   The bottom-left cell is the one that matters for the "training caused regressions"
+   worry: **nothing the base model solved solidly became a hard failure after training.**
+   The 6 problems control solves 3-for-3 that r3e no longer solves reliably are
+   made *borderline* by the LoRA, not dead — a different, much cheaper, problem.
+   (`count_domino_tilings`, `csv_line`, `egyptian_greedy`, `glob_full_match`,
+   `grid_keys_shortest_path`, `smallest_fixed_digit_sum`): that is the instrument's noise
+   floor, and per-item differences there are evidence of nothing. On the 12 holdout
+   problems r3e is 9 robust / 3 borderline against control's 8 robust / 2 / 2 dead.
 5. **The suite itself accepts wrong programs.** `author_problems.py --suite-audit` mutates
    each reference's AST (30 mutants/problem) and re-runs the problem's own asserts, then
    classifies every survivor as *equivalent* or *genuine* — genuine meaning the mutant was

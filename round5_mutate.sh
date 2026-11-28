@@ -17,6 +17,7 @@
 #   ./round5_mutate.sh harvest    # student samples, keeps executor-passing traces
 #   ./round5_mutate.sh train      # prepare -> mlx_lm.lora -> fuse -> eval ORIGINAL ids
 #   ./round5_mutate.sh holdout    # teacher authors NEW held-out problems, gated, unpromoted
+#   ./round5_mutate.sh donor-sharp  # re-score the donor on the sharpened problems only
 set -uo pipefail
 
 cd "$(dirname "$0")"
@@ -68,6 +69,20 @@ holdout)
   "$PY" coding_eval/author_problems.py --audit candidates-holdout-raw.json \
       --min-tests 6 --max-genuine 0 --out candidates-holdout-clean.json 2>&1 | tee -a "$LOG"
   echo "== reviewed survivors only: python coding_eval/intake.py candidates-holdout-clean.json --promote" | tee -a "$LOG"
+  ;;
+
+donor-sharp)
+  # The donor's 100/104 was scored under the soft suite too. Whatever gap remains to it is
+  # the ceiling on what this student can be taught, so it has to be measured against the same
+  # asserts the student now faces — otherwise "the donor is N ahead" mixes a capability gap
+  # with holes the audit already closed. Only the sharpened problems need re-running: the
+  # other 85 are unchanged by construction.
+  wait_free
+  IDS=$("$PY" -c "import sys; sys.path.insert(0,'coding_eval')
+from tests_extra import EXTRA; print(','.join(sorted(EXTRA)))")
+  echo "== donor re-scored on $(echo "$IDS" | tr ',' '\n' | wc -l | tr -d ' ') sharpened problems ($(date)) ==" | tee -a "$LOG"
+  "$PY" coding_eval/run_eval.py --base-url "$TEACHER" --expect GLM --only "$IDS" \
+      --max-tokens 40960 2>&1 | tail -25 | tee -a "$LOG"
   ;;
 
 harvest)
