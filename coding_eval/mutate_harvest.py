@@ -42,8 +42,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from author_problems import (BANNED, asserts, func_name, mutate_verdict,  # noqa: E402
-                             parse_array)
+from author_problems import BANNED, asserts, mutate_verdict, parse_array  # noqa: E402
 from problems import HOLDOUT_IDS, PROBLEMS  # noqa: E402
 from run_eval import SYSTEM, extract_code, run_tests  # noqa: E402
 
@@ -65,8 +64,8 @@ def chat(base, model, user, temperature, max_tokens, timeout, system=None):
         return json.load(r)["choices"][0]["message"]["content"]
 
 MUTATIONS = (
-    "boundary   same function, the edges become the point: empty, single element, all "
-    "equal, all negative, maximum-length input",
+    "boundary   same function, the edges become the point: empty, single element, longest "
+    "allowed input, and the sharpest case the stated preconditions still permit",
     "scale      same function, inputs an O(n^2) answer would time out on",
     "compose    adds one requirement on top of the original (return the indices as well, "
     "or report impossibility distinctly)",
@@ -96,6 +95,12 @@ def variant_prompt(prob, k, seen):
         "5. No triple quotes anywhere; only \" and ' inside strings.\n"
         "6. variant_id = the seed id plus a short suffix naming the mutation, e.g. "
         "csv_line__boundary_empty.\n"
+        "7. Keep the seed's PRECONDITIONS (distinct elements, positive only, a length "
+        "cap, sortedness). A mutation may relax one, but then `ref` must be rewritten to "
+        "handle the wider domain and the gold values derived from the rewritten ref — "
+        "because a test input the prompt forbids gives the old reference licence to return "
+        "anything, and that becomes a wrong label. Example of exactly this: a seed that "
+        "says \"distinct integers\" scored `[7, 7, 7] -> 1` from its rank-map reference.\n"
         + ("Avoid these ids already produced: " + ", ".join(sorted(seen)) + "\n" if seen else "")
         + "\nReturn ONLY a JSON array of "
           '[{"variant_id":"...","mutation":"boundary|scale|compose|paraphrase|generalize",'
@@ -158,6 +163,18 @@ def author(args):
             raise SystemExit(f"nothing loaded on {base}; boot the teacher (glm_boot.sh)")
         model = loaded[0]
     print(f"authoring variants of {len(todo)} problems with {model}")
+    # A server that evicted the teacher while idle loads on the first request, and that load
+    # can outlast the timeout of the real call. Pay it here, where a failure is a message
+    # rather than a crash in the middle of a run.
+    for attempt in range(3):
+        try:
+            chat(base, model, "Reply with the single word: ok", 0.0, 16, args.timeout)
+            break
+        except Exception as e:                                    # noqa: BLE001
+            print(f"  teacher warm-up {attempt + 1}/3 failed: {type(e).__name__}: {e}")
+            time.sleep(30)
+    else:
+        raise SystemExit(f"teacher {model} did not answer on {base}; run glm_boot.sh")
     for prob in todo:
         got = []
         for attempt in range(2):
@@ -217,13 +234,12 @@ def harvest(args):
     print(f"harvesting {model} on {len(cands)} variants x {args.samples} samples "
           f"-> {out}")
     kept = tried = 0
-    per_parent = {}
+    per_parent, rates, suspect = {}, {}, []
     with out.open("w") as fh:
         for parent, variants in sorted(by_parent.items()):
             kept_here = 0
             for c in variants:
-                fname = func_name(c)
-                got = 0
+                got = passed = sampled = 0
                 for s in range(args.samples):
                     try:
                         txt = chat(args.base_url, model, c["prompt"],
@@ -236,9 +252,15 @@ def harvest(args):
                     if not code:
                         continue
                     tried += 1
+                    sampled += 1
                     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                         st, _ = run_tests(wd, code, c["tests"])
                     if st != "PASS":
+                        continue
+                    # the sample still counts toward the pass rate even once the cap is hit:
+                    # the rate is what tells us whether a variant is usable at all
+                    passed += 1
+                    if got >= args.max_per_variant:
                         continue
                     fh.write(json.dumps(dict(
                         messages=[{"role": "system", "content": SYSTEM},
@@ -250,15 +272,25 @@ def harvest(args):
                     kept += 1
                     got += 1
                     kept_here += 1
-                    if got >= args.max_per_variant:
-                        break
                 fh.flush()
-                print(f"  {c['id']:40s} {got}/{args.samples} kept")
+                rate = passed / sampled if sampled else 0.0
+                rates.setdefault(parent, []).append(rate)
+                note = ""
+                if sampled >= 8 and passed == 0:
+                    # either genuinely too hard for the student, or the gold does not follow
+                    # from the prompt — both mean "a human looks before this trains anything"
+                    note = "   <- suspect: nothing passed, check prompt vs reference"
+                    suspect.append(c["id"])
+                print(f"  {c['id']:40s} {passed}/{sampled} correct, {got} kept{note}")
             per_parent[parent] = kept_here
-            print(f" == {parent}: {kept_here} traces")
+            rs = rates.get(parent, [])
+            print(f" == {parent}: {kept_here} traces, variant pass rate "
+                  f"{(sum(rs) / len(rs) if rs else 0):.0%}")
     print(f"\n{kept}/{tried} sampled answers executed correctly "
           f"({kept / max(1, tried):.0%}) -> {out}")
-    print("pass rate per parent:", json.dumps(per_parent))
+    print("traces per parent:", json.dumps(per_parent))
+    if suspect:
+        print(f"suspect variants (0/{args.samples} or more passed): {suspect}")
     print("\nnext: prepare_round1_data.py OUT " + str(out)
           + "\nthen train, and eval the ORIGINAL ids — transfer is the whole point.")
 

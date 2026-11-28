@@ -594,9 +594,9 @@ def teacher_prompt(n, tier, avoid, purpose):
     )
 
 
-def call(base, model, prompt, temperature, extra, timeout):
+def call(base, model, prompt, temperature, extra, timeout, max_tokens=8000):
     body = dict(model=model, messages=[{"role": "user", "content": prompt}],
-                temperature=temperature, max_tokens=8000)
+                temperature=temperature, max_tokens=max_tokens)
     body.update(extra or {})
     req = urllib.request.Request(f"{base}/v1/chat/completions",
                                  data=json.dumps(body).encode(),
@@ -640,6 +640,10 @@ def main():
     ap.add_argument("--model", default=None)
     ap.add_argument("--extra", default=None, help='JSON, e.g. {"enable_thinking": false}')
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--max-tokens", type=int, default=12000,
+                    help="teacher budget: a full problem is prompt + 6-10 asserts + a "
+                         "reference, so 10 problems in one reply overflows 8k and the "
+                         "truncated tail silently becomes fewer candidates")
     ap.add_argument("--min-tests", type=int, default=6)
     ap.add_argument("--mutants", type=int, default=40)
     ap.add_argument("--max-genuine", type=int, default=0,
@@ -669,7 +673,7 @@ def main():
         for rnd in range(args.rounds):
             txt = call(base_url, model, teacher_prompt(args.n, args.tier, seen, args.purpose),
                        args.temperature, json.loads(args.extra) if args.extra else None,
-                       args.timeout)
+                       args.timeout, args.max_tokens)
             got = [c for c in parse_array(txt) if isinstance(c, dict) and c.get("id")]
             print(f"  round {rnd + 1}: {len(got)} candidates")
             for c in got:

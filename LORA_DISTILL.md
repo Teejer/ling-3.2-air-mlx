@@ -266,6 +266,41 @@ hit this because they ran right after an eval that had just read the same files.
    thousands of tokens before writing code; the student has no thinking phase at all.
 3. **Engine path is 2.1× faster** (2.6 vs 5.3 s/problem; a full 104-suite run in ~4.5 min),
    so future evals go through `./engine_eval.sh PACK TAG [run_eval args]`.
+4. **Greedy is deterministic, so a single sample cannot separate "solid" from "lucky".**
+   At temp 0.3 with 3 samples per problem: r3e is **82 robust PASS / 17 borderline / 5 robust
+   FAIL**, the untrained pack **72 / 23 / 9**. Eleven of r3e's 92 greedy passes were coin
+   flips — 12% of the headline. Majority-of-3 gives the distillation its first p-value:
+   **16 problems gained, 6 lost, McNemar p = 0.052**. Not proof, but it is the first number
+   that is not just two scores subtracted. The 5 robust fails
+   (`render_escaped_template`, `decode_nested_repeat`, `shortest_threshold_slice`,
+   `directed_euler_walk`, `expand_counted_pattern`) are the only real capability targets.
+5. **The suite itself accepts wrong programs.** `author_problems.py --suite-audit` mutates
+   each reference's AST (30 mutants/problem) and re-runs the problem's own asserts, then
+   classifies every survivor as *equivalent* or *genuine* — genuine meaning the mutant was
+   shown on a probe input to compute a different answer **and the suite still passed it**.
+   Of the 70 problems that have a reference, **20 accept at least one proven-wrong program;
+   37 such programs pass the suite as a whole.** So a PASS on those items is not evidence of
+   correctness. Kill rate alone is the wrong metric (most survivors differ only where the
+   spec is silent), which is why the classification, not the percentage, is the gate.
+6. **Sharpening is now layered on** (`coding_eval/tests_extra.py`, applied by
+   `run_eval.tests_of`): 30 asserts over 19 problems, each one derived from a mutant that
+   provably diverged, taking those problems from **36 accepted wrong programs to 0**. Two
+   rules kept it honest. Ordering-only divergences are *dropped* — a tie-break the prompt
+   never specifies must not be locked in, or the benchmark starts failing correct
+   alternative solutions, which is worse than being soft. And **held-out problems are
+   refused**: the frozen instrument does not move mid-experiment, so `word_break`,
+   `eval_expr`, `canonical_fraction`, `lis_reconstruct`, `combo_sum_once`,
+   `kth_largest_stream`, `shortest_cycle_length` stay as they are even though the audit
+   found holes in them. Scores are therefore **not comparable across the layer**; every
+   result JSON now records a fingerprint of the layer it was scored under.
+7. **A broken instrument reports as a model failure.** A `tests_extra.py` bug glued each
+   appended assert onto one physical line, so the harness's `exec` saw
+   `== -1assert coin_change(...)` and returned *SyntaxError* — 7 of r3e's 92 passes flipped
+   and the champion's +11 over control collapsed to +1. Nothing looked wrong except the
+   model. `run_eval.check_suite` now compiles every effective test block and refuses to run
+   if any one fails; the guard reproduces that exact error. The lesson generalises: any
+   `RUNTIME_ERROR`/`SyntaxError` cluster concentrated on the problems you just touched is
+   the harness until proven otherwise.
 
 ## Round 3 is published, privately
 
@@ -280,20 +315,31 @@ on exactly one NVMe.
 
 ## Immediate next steps
 
-1. **Robustness instrument** (in flight): r3e and the untrained pack on the engine, temp
-   0.3, 3 samples each. Scores become robust pass / borderline / robust fail, and the r5
-   target list is drawn only from robust fails so we stop chasing ghosts.
-2. **Grow the holdout from 12 to ~40 before the next round**, authored permissively (GLM or
-   Kimi, not consumer chat). A 12-problem holdout cannot resolve the ±3-point effects we are
-   making: McNemar on r3-vs-r4's 5 gains / 9 losses discordance is p ≈ 0.8.
-3. **r5** = `harvest_round5.sh` (4 additive donor ids + 5 self-replay ids), 250 iters,
-   capacity frozen. Expect 94–97; the real output is whether anti-drift replay works.
-4. **The mutation experiment** — the only credible path past the teacher. Donor mutates each
-   seed problem (paraphrase, boundaries, bigger inputs, composed requirements); the student
-   samples 32–64 per variant; keep executor-passing traces; then ask the one question that
-   matters: does training on variants make the ORIGINAL problem pass? Overnight test, and
-   the decision point for whether a 350 GB teacher ever earns its keep.
-5. **Inference-time scaffolding**: execute-and-repair, and best-of-n ranked by the executor.
-   Zero training risk, and usually more real pass-rate than a LoRA.
-6. **External transfer check** (HumanEval+/MBPP+ or repo-level tasks). Nothing measured so
-   far proves the +11 generalises outside our own katas.
+1. **Grow the holdout from 12 to ~40 before the next round**, authored permissively (GLM or
+   Kimi, not consumer chat) through `author_problems.py --author` and past the audit gate.
+   A 12-problem holdout cannot resolve the ±3-point effects we are making: McNemar on
+   r3-vs-r4's 5 gains / 9 losses discordance is p ≈ 0.8. The audit also found holes in **7 of
+   the 12** (`word_break`, `eval_expr`, `canonical_fraction`, `lis_reconstruct`,
+   `combo_sum_once`, `kth_largest_stream`, `shortest_cycle_length`) that we deliberately did
+   not sharpen, because moving the frozen set mid-experiment destroys every comparison up to
+   now. So the fix is new, *audited* problems, not repairs to the old ones — and the round
+   after the holdout grows re-baselines both arms on it.
+2. **Round 5 = the mutation experiment** (`./round5_mutate.sh author|harvest|train`), the
+   only credible path past the teacher: the donor mutates each seed (boundary / scale /
+   compose / paraphrase / generalize), the **student** answers 32 samples per variant, and
+   only answers the executor accepts become data. Round 4 is why the roles are inverted — it
+   added ~130 teacher solutions and bought nothing (p ≈ 0.8), because the donor was
+   re-teaching what the student already passed. Seeds are the 5 robust fails plus the 2
+   knife-edge ids, with 4 robust passes riding along as anti-drift replay (round 3 lost 6
+   problems at temp 0.3). The one question is whether training on variants makes the
+   **original** problem pass; the gate between authoring and harvesting is manual on purpose,
+   because a weak variant manufactures wrong labels silently.
+3. **Inference-time scaffolding**: execute-and-repair, and best-of-n ranked by the executor.
+   Zero training risk, and usually more real pass-rate than a LoRA. The robustness run makes
+   this more attractive, not less: 17 borderline problems are exactly what a second sampling
+   plus a test-run can convert, with no weights touched.
+4. **External transfer check** (HumanEval+/MBPP+ or repo-level tasks). Nothing measured so
+   far proves the gain generalises outside our own katas.
+5. **Re-publish the adapter card with the suite fingerprint.** The hub card says 92/104,
+   which was true under the pre-sharpening tests and will not reproduce; the new result JSONs
+   carry `sharpening.sha256`, so the next card should quote it.

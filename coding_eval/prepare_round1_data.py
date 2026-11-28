@@ -29,6 +29,11 @@ def main():
             r = json.loads(line)
             mid = r["meta"]["id"]
             assert mid not in HOLDOUT_IDS, f"held-out {mid} leaked into harvest!"
+            # a mutated variant of a held-out problem IS the held-out problem wearing a new
+            # id, so the guard has to look at the parent too, not just at the name
+            parent = r["meta"].get("parent")
+            assert parent not in HOLDOUT_IDS, f"variant {mid} of held-out {parent} leaked!"
+            assert not re.search(r"__\w+", mid) or parent, f"{mid} has no parent to audit"
             code = r["messages"][2]["content"]
             key = (mid, re.sub(r"\s+", " ", code).strip())
             if key in seen:
