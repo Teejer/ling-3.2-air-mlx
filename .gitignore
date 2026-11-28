@@ -12,3 +12,6 @@ coding_eval/batches/
 
 adapters/
 Ling-3.2-air-MLX-mixed-4-8bit-r1/
+
+# staging area for hub uploads (hard-linked, do not commit)
+.publish/

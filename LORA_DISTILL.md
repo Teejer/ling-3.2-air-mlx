@@ -245,39 +245,55 @@ the cache is warm:
 Warm the pack before any training run that follows a big serve/evict cycle; r1–r3 never
 hit this because they ran right after an eval that had just read the same files.
 
+## Measurement integrity (2026-11-28 afternoon) — read before believing any score
+
+1. **The serving path decides borderline problems.** The fused engine pack (r3e) and the
+   same adapter through `mlx_lm.server` both score 92/104 but agree on only **96/104
+   problems** — 8 flips: `csv_line`, `weighted_interval_schedule`, `solve_linear_congruence`,
+   `min_assignment_cost`, `count_domino_tilings`, `repeating_decimal`,
+   `grid_keys_shortest_path`, `minimum_max_lateness`. Both are greedy and each path is
+   internally deterministic, so the divergence is kernel/quant numerics picking a different
+   token at a branch point — and on a borderline problem a different early token is a
+   different program. Consequences: never compare two rounds across serving paths per item;
+   a borderline item's pass/fail is closer to a coin flip than to a capability statement;
+   aggregate scores are far more stable than their members. It also softens the "5 training
+   regressions" bucket — 3 of those 5 flip to PASS on the engine path, so they are
+   knife-edge rather than lost.
+2. **Token budget is not a factor for the student** (tested, negative): r3e at
+   `max_tokens` 4096 gives 92/104 with **zero** per-problem flips; mean completion 200
+   tokens, nothing anywhere near 1400. So the 92-vs-100 gap to the donor is capability, not
+   truncation. The asymmetry is real in the other direction: the teacher thinks for
+   thousands of tokens before writing code; the student has no thinking phase at all.
+3. **Engine path is 2.1× faster** (2.6 vs 5.3 s/problem; a full 104-suite run in ~4.5 min),
+   so future evals go through `./engine_eval.sh PACK TAG [run_eval args]`.
+
+## Round 3 is published, privately
+
+<https://huggingface.co/teejer/ling-3.2-air-coding-lora-r3> — private until we choose to
+flip it: `python coding_eval/publish_adapter.py --round 3 --visibility public --confirm`.
+It carries `adapters.safetensors` (hub LFS oid verified byte-identical to local sha256
+`e4e752eb…030fae`), `adapter_config.json`, the card, and `eval/` with all four evidence
+runs. The card is **generated from the result JSONs** and refuses to publish when an
+evidence file is missing, so the numbers on the hub cannot drift from the runs behind them.
+This also closes a real risk: `adapters/` is gitignored, so until now the champion existed
+on exactly one NVMe.
+
 ## Immediate next steps
 
-0. **mlx-lm training support: VERIFIED with one local patch.** mlx-lm
-   0.32.2 ships `bailing_moe_v3` and trains LoRA on quantized layers
-   natively, but its `sanitize()` hard-refuses quantized `kv_b_proj`
-   because the MLA reparameterization (kv_b_proj -> embed_q/unembed_out)
-   cannot split packed tensors. Patched site-packages to dequantize ONLY
-   that tensor at load time (everything else trains QLoRA-style on the
-   quantized pack, matching serving). Adapters must therefore target
-   shared experts + attention projections that keep their serving names —
-   NOT embed_q/unembed_out (the Zig engine serves kv_b_proj directly; and
-    mlx-lm FUSE saves embed_q/unembed_out into the fused pack, so the
-    engine rejects it with "MISSING WEIGHT: kv_b_proj" — fix is lossless
-    pack rename surgery, kv_b_proj = concat(swapaxes(embed_q), unembed_out)
-    (round 1 put no adapter on those tensors), or an engine-side loader
-    alias. Serving-with-adapter fallback meanwhile: mlx_lm.server
-    --adapter-path (reports model id inclusionAI/Ling-3.2-air).
-    REVISION after round 1: the adapter manifest proves mlx-lm 0.32.2 DOES
-    wrap SwitchGLU — per-expert LoRA [512, r, in] on the routed stacks.
-    Round 2 should target the 12 promoted coding layers
-    {11,12,17,20,23,24,27,29,30,32,35,36} via a custom layer-selection
-    script (CLI --num-layers only takes the last N; round 1 covered
-    layers 26-41). NOTE (resolved): the rank gotcha was MY yaml key — mlx-lm
-    reads `lora_parameters:`, not `lora:`. Corollary: if a custom trainer
-    forces different rank/scale at wrap time (train_round2 does: 16/32),
-    EDIT adapters/*/adapter_config.json lora_parameters to match, or
-    mlx_lm.server/load_adapters wraps with defaults and rejects the
-    weights (server then 404s every request).
-
-1. `--harvest` mode in run_eval.py: emit JSONL of passing traces
-   (messages-formatted with Ling's chat template) for Phase 0 data.
-2. mlx-lm LoRA support check for `bailing_moe_v3` (adapter targets: attention,
-   shared experts, routed experts of the 12 promoted layers if supported).
-3. Rank the local teachers on the 30-problem eval (serve, `--expect`, one
-   run each).
-4. Round 1: ~2–5k verified traces, LoRA SFT, re-eval tier-2.
+1. **Robustness instrument** (in flight): r3e and the untrained pack on the engine, temp
+   0.3, 3 samples each. Scores become robust pass / borderline / robust fail, and the r5
+   target list is drawn only from robust fails so we stop chasing ghosts.
+2. **Grow the holdout from 12 to ~40 before the next round**, authored permissively (GLM or
+   Kimi, not consumer chat). A 12-problem holdout cannot resolve the ±3-point effects we are
+   making: McNemar on r3-vs-r4's 5 gains / 9 losses discordance is p ≈ 0.8.
+3. **r5** = `harvest_round5.sh` (4 additive donor ids + 5 self-replay ids), 250 iters,
+   capacity frozen. Expect 94–97; the real output is whether anti-drift replay works.
+4. **The mutation experiment** — the only credible path past the teacher. Donor mutates each
+   seed problem (paraphrase, boundaries, bigger inputs, composed requirements); the student
+   samples 32–64 per variant; keep executor-passing traces; then ask the one question that
+   matters: does training on variants make the ORIGINAL problem pass? Overnight test, and
+   the decision point for whether a 350 GB teacher ever earns its keep.
+5. **Inference-time scaffolding**: execute-and-repair, and best-of-n ranked by the executor.
+   Zero training risk, and usually more real pass-rate than a LoRA.
+6. **External transfer check** (HumanEval+/MBPP+ or repo-level tasks). Nothing measured so
+   far proves the +11 generalises outside our own katas.
