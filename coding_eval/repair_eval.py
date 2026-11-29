@@ -49,8 +49,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from problems import PROBLEMS  # noqa: E402
 from author_problems import reference_source  # noqa: E402  (the pre-flight only)
-from run_eval import (SYSTEM, check_suite, extract_code, loaded_model,  # noqa: E402
-                      run_tests, sharpening_fingerprint, tests_of)
+from run_eval import (SYSTEM, answer, check_suite, extract_code, fence_state,  # noqa: E402
+                      harness_identity, loaded_model, run_tests, sharpening_fingerprint, tests_of)
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
@@ -193,16 +193,24 @@ def main():
         msgs = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": p["prompt"]}]
         t0 = time.time()
-        txt = post(args.base_url, dict(model=model, messages=msgs, max_tokens=args.max_tokens,
-                                       temperature=args.temperature), args.timeout)["choices"][0]
-        code = extract_code(txt["message"]["content"])
+        # `answer()` reads the envelope: `usage` is a sibling of `choices`, so the old
+        # `["choices"][0]` then `.get("usage")` recorded 0 for every item in this runner, and the
+        # repair turn totals printed below were 0 too.
+        body = post(args.base_url, dict(model=model, messages=msgs, max_tokens=args.max_tokens,
+                                        temperature=args.temperature), args.timeout)
+        content, usage, finish = answer(body)
+        code = extract_code(content)
+        fence = fence_state(content)
         with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
             st_first, full = (run_tests(wd, code, tests_of(p)) if code else ("NO_CODE", ""))
             status_pub, detail = run_tests(wd, code, pub) if code else ("NO_CODE", "")
+        if st_first != "PASS" and (finish == "length" or fence == "open"):
+            full = f"TRUNCATED (finish={finish}, fence={fence}); underlying: {full}"
         first = dict(id=p["id"], tier=p.get("tier", 1), ok=st_first == "PASS", status=st_first,
                      detail=detail[:300], full_detail=full[:300],
                      feedback=(st_first != "PASS" and status_pub != "PASS"),
-                     completion_tokens=txt.get("usage", {}).get("completion_tokens", 0),
+                     completion_tokens=usage.get("completion_tokens") or 0,
+                     finish_reason=finish, fence=fence,
                      seconds=round(time.time() - t0, 1), rep=0, repairs=0,
                      public_asserts=n_pub)
         first_rows.append(first)
@@ -216,18 +224,21 @@ def main():
         # and the failure that code produced — not the original attempt over again.
         while cur_first != "PASS" and turns < args.rounds and status_pub != "PASS":
             turns += 1
-            msgs = msgs + [{"role": "assistant", "content": cur_code or txt["message"]["content"]},
+            msgs = msgs + [{"role": "assistant", "content": cur_code or content},
                            {"role": "user", "content": repair_prompt(p["prompt"], cur_code,
                                                                      detail)}]
-            txt = post(args.base_url, dict(model=model, messages=msgs,
-                                           max_tokens=args.max_tokens,
-                                           temperature=(args.repair_temperature
-                                                        if args.repair_temperature is not None
-                                                        else args.temperature)),
-                       args.timeout)["choices"][0]
-            toks_rep += txt.get("usage", {}).get("completion_tokens", 0)
-            new = extract_code(txt["message"]["content"])
+            body = post(args.base_url, dict(model=model, messages=msgs,
+                                            max_tokens=args.max_tokens,
+                                            temperature=(args.repair_temperature
+                                                         if args.repair_temperature is not None
+                                                         else args.temperature)),
+                        args.timeout)
+            content, usage, finish = answer(body)
+            toks_rep += usage.get("completion_tokens") or 0
+            new = extract_code(content)
             if not new or new == cur_code:
+                # `not new` is a lost repair turn and `new == cur_code` is the model refusing;
+                # both end the loop, and the turn count is what distinguishes them in the log.
                 break
             cur_code = new
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:

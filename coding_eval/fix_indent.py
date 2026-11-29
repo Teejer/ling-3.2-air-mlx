@@ -72,7 +72,7 @@ def llm_reindent(src, base_url="http://127.0.0.1:11234"):
     """Ask the locally served model to restore indentation. Safe because every
     result is still gated by run_tests/compile; returns None if no server."""
     try:
-        from run_eval import extract_code, loaded_model, post
+        from run_eval import answer, extract_code, loaded_model, post
         model = loaded_model(base_url)
         resp = post(base_url, {
             "model": model,
@@ -85,7 +85,12 @@ def llm_reindent(src, base_url="http://127.0.0.1:11234"):
             ],
             "temperature": 0.0, "max_tokens": 2000, "stream": False,
         }, timeout=180)
-        return extract_code(resp["choices"][0]["message"].get("content") or "")
+        # answer(), not ["choices"][0]["message"]["content"]: a reply that arrives in
+        # `reasoning_content` used to look like "the model gave me nothing" here. A truncated
+        # reindent is still possible, but every caller gates the result through compile() and
+        # run_tests(), so the worst case is a fallback to the DFS repair rather than a wrong
+        # verdict written down anywhere.
+        return extract_code(answer(resp)[0])
     except Exception:
         return None
 

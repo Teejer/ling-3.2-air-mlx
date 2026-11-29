@@ -280,6 +280,13 @@ hit this because they ran right after an eval that had just read the same files.
    tokens, nothing anywhere near 1400. So the 92-vs-100 gap to the donor is capability, not
    truncation. The asymmetry is real in the other direction: the teacher thinks for
    thousands of tokens before writing code; the student has no thinking phase at all.
+
+   **CORRECTED the same evening — this tested one arm and concluded about both.** The control at
+   the same 1400 cap hits it on **27 of 104** problems (mean 872 completion tokens), so the budget
+   is a large factor for exactly the arm the LoRA is compared against, and item 21 shows the
+   internal and external "gains" living there. What survives the correction: the *student* is
+   nowhere near the cap, and the donor gap involves thinking length. What does not: "token budget
+   is not a factor", which was read off the LoRA and applied to the comparison.
 3. **Engine path is 2.1× faster** (2.6 vs 5.3 s/problem; a full 104-suite run in ~4.5 min),
    so future evals go through `./engine_eval.sh PACK TAG [run_eval args]`.
 4. **Greedy is deterministic, so a single sample cannot separate "solid" from "lucky".**
@@ -683,6 +690,97 @@ hit this because they ran right after an eval that had just read the same files.
      The layer cut must come from v6, not v5 — otherwise the sharpening asserts are being authored
      against holes that were never holes.
 
+ 21. **The gain so far is mostly the model shipping a program inside the token budget, and the
+     harness was counting truncation as a syntax error.** Two things met in the same place.
+
+     The measurement: on both external packs, conditioning on "both arms emitted a program" removes
+     the effect and points the other way.
+
+     | suite (greedy, same SYSTEM, same extractor, executed tests) | headline | both emitted code |
+     |---|---|---|
+     | HumanEval+ (163 usable) | ctl **139** vs r3e **146**, +7, p = 0.210 | 139/147 (94.6%) vs 136/147 (92.5%), **−3**, p = 0.581 |
+     | MBPP+ (377 usable) | ctl **289** vs r3e **298**, +9, p = 0.200 | 289/345 (83.8%) vs 287/345 (83.2%), **−2**, p = 0.851 |
+     | internal 104 (`ctl-sharp4` vs `r3e-sharp4`) | 85 vs 91, +6, **p = 0.180** | — |
+
+     The base model produced **no extractable program on 16 of 163 and 32 of 377**; the LoRA on
+     **0**. Of the items the base shipped nothing on, the LoRA shipped code *that passed* on 10 and
+     11 respectively — so part of the external gap is output format, and the rest is inside noise:
+     nothing here is significant in either direction at n ≈ 150–380 with these discordant counts.
+     The internal headline pair was never significant either (10 vs 4 discordant, p = 0.18), so the
+     honest summary of every "the LoRA gained N points" line above this one is that the greedy
+     single-sample effect is not separable from noise; the reliability result in item 4 (16 vs 6,
+     p = 0.052) is the only near-significant thing this project has measured.
+
+     Why the base ships nothing extractable: it rambles into the cap. `ctl-sharp4` averaged 872
+     completion tokens with **27/104 at the 1400 cap**; r3e averaged 200 with **0 at cap**. And 6
+     of the control's failures were `SYNTAX_ERROR invalid syntax (sol.py, line 1)` on code whose
+     first line was literally the characters ```python. Mechanism: `CODE_RE` requires a closing
+     fence, so a completion cut off mid-program matched nothing and `extract_code` fell through to
+     returning the **raw reply**, fence and prose included. Every truncation was therefore recorded
+     as "the model wrote invalid Python". `ctl-eng-t3` shows the same shape at scale: 82 at-cap,
+     24 SYNTAX, 22 NO_CODE of 312.
+
+     Five fixes, each of which changes what a score means, hence all fingerprinted:
+
+     - `extract_code` now recognises an **open** fence and returns the body after it. A truncated
+      program is scored on its merits instead of on the fence characters — which can only ever be
+      fairer to the arm that truncates, so this is a harness change and not a fix that may be
+      applied silently underneath existing baselines.
+     - `fence_state()` returns `empty`/`open`/`closed`/`bare` from the text itself, and a failed item
+      whose fence is open (or whose `finish_reason == "length"`) is relabelled **TRUNCATED**. No
+      score moves — `ok` is False either way — but the run stops claiming the model wrote invalid
+      code when the budget ran out.
+     - `harness_identity()` is the **third** instrument fingerprint (`sha256` = added asserts,
+      `suite_sha` = prompts, `hx` = harness), hashed from the ASTs of
+      `answer`/`fence_state`/`extract_code`/`run_tests` with docstrings stripped, so a comment fix
+      does not trip it and a behaviour fix does. `scoreboard.py` refuses across any of the three;
+      `merge_eval.py`, the one place two runs get unioned without passing the scoreboard, checks
+      them itself (exit 3; `--allow-mixed` stamps the output `MIXED`); `external_scoreboard.py`
+      gates on `harness` as well and prints a caveat for pairs that predate the fix. Current value:
+      **`hx 18741004fd78`**, and `test_harness_extract.py` (24 checks) pins the extractor's
+      behaviour, the envelope reading, the docstring-exclusion property and the merge refusal.
+     - `run_eval.answer()` is now the only place a completion envelope is read, and the readers
+      (`external_eval`, `repair_eval`, `mutate_harvest`, `author_problems`, `fix_indent`,
+      `kimi_batch_request`) go through it. `external_eval.py` and `repair_eval.py` had indexed
+      `["choices"][0]` and then asked the **choice** for `usage`, which is a sibling of `choices`:
+      every artifact they wrote recorded `completion_tokens: 0`, so item 15's sentence about
+      repair-turn tokens was measuring a constant. Checked against the wire rather than assumed — a
+      live request returned `finish_reason: "length"` with `completion_tokens` equal to
+      `max_tokens`, and `usage` beside `choices` — so `finish_reason` is usable here; the fence
+      check stays because old artifacts and any other server are reasons to read truncation off the
+      text too.
+     - training data can no longer be poisoned by the same bug: `run_eval`'s harvest and
+      `mutate_harvest`'s harvest skip a sample whose fence is open or whose finish is `length`, and
+      `mutate_harvest` now counts those in the denominator (they were dropped before `sampled += 1`,
+      which inflated a variant's pass rate and hid why a sample was unusable). `compare.py` prints
+      `tok/q` as `n/r` when the runner never recorded tokens, instead of 0.
+
+     The literature has this failure mode, and one project shipped it: LiveCodeBench's 2025 bug fix
+     (blog.collinear.ai/p/lcb-bug-fixes) documents `--stop "###"` truncating Qwen3 before its code
+     so "the whole code block is discarded and the response is marked wrong", worth ~50% of score,
+     fixed in PRs #117/#118. `evalplus.sanitize` exists precisely because regex-on-backticks is not
+     extraction (tree-sitter longest syntactically-valid span, `syncheck` to print what failed), and
+     evalplus writes `.raw.jsonl` beside the sanitized answer so the extraction step is auditable —
+     ours is now, through `fence` + `finish_reason`. For length-versus-capability: length-controlled
+     AlpacaEval (COLM 2024, arXiv:2404.04475) and Chatbot Arena's length-controlled Elo exist
+     because verbosity alone reorders leaderboards; *s1*'s "budget forcing" (arXiv:2501.19393) and
+     its critique *It's Not That Simple* (arXiv:2507.14419) show apparent test-time scaling that is
+     really a max-length effect; the overthinking/verbosity line (arXiv:2503.16419, 2412.21187,
+     2407.19825) measures conciseness at maintained accuracy. Tooling defaults for reference:
+     bigcode `max_length_generation` 512 (1024 for MBPP), lm-eval `humaneval.yaml`
+     `max_gen_toks: 1024` **plus** an `until` stop list. **Not found:** any of the four main
+     harnesses stating in prose that a length-truncated completion is scored as a failure — the
+     mitigation is implicit in stop sequences, which our harness does not use (we ask for a closed
+     fence and then check it). Our 1400 cap exceeds all four defaults and the LoRA never approaches
+     it, so this is not a story about a cap that is too small: it is a story about one arm needing a
+     large cap and the other not, and that being read as a capability difference.
+
+     Owed before any number above this line is quoted again: the decisive control — **both arms at
+     `max_tokens` 4096**, repaired prompts, `hx 18741004fd78` — because if the control closes the
+     gap when it is not being cut off, the internal gain is budget and format, and that is what goes
+     in the hub card; and the four external arms re-run under the fixed harness, since every
+     external number on disk predates it and counts truncation as a wrong answer.
+
 ## Round 3 is published, privately
 
 
@@ -729,15 +827,21 @@ on exactly one NVMe.
    is pass@n, a different and honest number from pass@1, and the 17 borderline problems from the
    robustness run are exactly where it should show up. Report it as best-of-n with n stated — never
    mixed into the greedy scoreboard.
-4. **External transfer check — running** (`coding_eval/external_eval.py`, packs and rules in
-   `coding_eval/external/PROVENANCE.md`). HumanEval+ (164) and MBPP+ (378), execution-verified and
-   written by other people, both arms greedy through the same Zig engine path, same `SYSTEM` prompt,
-   same extraction, same subprocess harness. Pre-flight verdict: 163/164 and 377/378 of *their own*
-   reference answers pass their own tests here; `HumanEval/32 find_zero` and `mbpp-590 polar_rect`
-   are dropped from both denominators. This is the only comparison that can say whether the 6-point
-   internal gain is coding or ours; contamination biases the absolute score up for both arms and not
-   the paired difference (see PROVENANCE.md). Repo-level tasks remain the better instrument, and this
-   is not that.
+4. **External transfer check — MEASURED, and the answer is "format, not coding"**
+   (`coding_eval/external_eval.py`, packs and rules in `coding_eval/external/PROVENANCE.md`).
+   HumanEval+ (163 usable) and MBPP+ (377 usable), execution-verified and written by other people,
+   both arms greedy through the same engine path, same `SYSTEM` prompt, same extraction, same
+   subprocess harness; `HumanEval/32 find_zero` and `mbpp-590 polar_rect` dropped from both
+   denominators by pre-flight. Headline: +7 (p = 0.21) and +9 (p = 0.20). Conditioned on both arms
+   emitting a program: **−3 (p = 0.58)** and **−2 (p = 0.85)**, with the base shipping no
+   extractable program on 16 and 32 items and the LoRA on none. Item 21 has the mechanism —
+   truncation at the 1400 cap, plus an extractor that scored an unclosed fence as a syntax error in
+   the model's own code. Two things follow, and both are work rather than prose. (a) Both arms must
+   be re-baselined under `hx 18741004fd78`, internally and at the same `max_tokens` 4096, which is
+   the experiment that says how much of every internal gain was budget. (b) All four external arms
+   have to be re-run under the fixed harness before the hub card or any quote-grade sentence uses
+   them; `external_scoreboard.py` prints that caveat over the artifacts on disk by design.
+   Repo-level tasks remain the better instrument, and this is not that.
 5. **Re-publish the adapter card with the suite fingerprint.** The hub card says 92/104, which
    was true under the pre-sharpening tests and will not reproduce: the layer has been regenerated
    twice since (`cc0c478129d0`, then `a2b9c4267029`). The result JSONs carry `sharpening`, so the

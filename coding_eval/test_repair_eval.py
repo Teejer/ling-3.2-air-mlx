@@ -107,7 +107,12 @@ class FakeServer:
         code = self.scripts[pid].pop(0) if self.scripts[pid] else "def dead():\n    pass\n"
         self.n += 1
         return {"choices": [{"message": {"content": f"```python\n{code}\n```"},
-                             "usage": {"completion_tokens": 10}}]}
+                             "index": 0, "finish_reason": "stop"}],
+                # `usage` beside `choices`, the way every real engine sends it. It used to be
+                # inside the choice here, which is the shape of the bug rather than the wire: the
+                # mock agreed with the runner's wrong assumption and both tests stayed green while
+                # every artifact recorded 0 tokens.
+                "usage": {"prompt_tokens": 40, "completion_tokens": 10, "total_tokens": 50}}
 
 
 def run_main(scripts, synthetic, rounds=2, tag="selftest"):

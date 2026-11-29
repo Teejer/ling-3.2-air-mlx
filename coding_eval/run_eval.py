@@ -31,6 +31,8 @@ SYSTEM = (
 )
 
 CODE_RE = re.compile(r"```(?:python|py)?[ \t]*\r?\n(.*?)```", re.S)
+# the same fence with no closing pair, i.e. where a truncated completion stops
+FENCE_OPEN_RE = re.compile(r"```(?:python|py)?[ \t]*\r?\n", re.I)
 
 
 def post(url, payload, timeout=600):
@@ -57,9 +59,67 @@ def loaded_model(base, expect=None):
     return ready[0]["id"]
 
 
+def answer(resp):
+    """(code-bearing text, usage, finish_reason) from a chat-completion envelope.
+
+    One implementation, because the two that were written separately are both wrong in the same
+    way: `external_eval.py` and `repair_eval.py` indexed `resp["choices"][0]` first and then asked
+    the CHOICE for `usage`, which is a sibling of `choices` on the envelope. Every artifact they
+    produced records `completion_tokens: 0`, including the whole external comparison where the
+    question was precisely whether 48 unanswered items were empty or merely unextracted. A field
+    that is always zero is not a missing measurement, it is a silent one.
+
+    The reasoning fallback is here too: some engines put the program in `reasoning_content` and
+    leave `content` blank, which the other runners reported as NO_CODE — a verdict on the model,
+    from a failure to look.
+
+    Both fields ARE available on every engine used here — checked against the wire, not assumed:
+    a request to :11252 returned `finish_reason: "length"` with `usage.completion_tokens` equal to
+    `max_tokens`, and the pre-fix internal artifacts carry real token counts (104/104, max exactly
+    1400) while the pre-fix EXTERNAL ones carry 0 on every row, which is this function's bug and
+    not the server's. A `None` finish_reason still means "the engine did not say", never "the model
+    stopped normally"; older artifacts and any other server are the reason the callers also keep
+    `fence_state`, which reads truncation off the text itself.
+    """
+    ch = (resp.get("choices") or [{}])[0]
+    msg = ch.get("message") or {}
+    content = msg.get("content") or ""
+    if not content.strip():
+        content = msg.get("reasoning_content") or msg.get("reasoning") or ""
+    return content, (resp.get("usage") or {}), ch.get("finish_reason")
+
+
+def fence_state(text):
+    """`"empty"` | `"open"` | `"closed"` | `"bare"` — engine-independent truncation evidence.
+
+    The SYSTEM prompt asks for a single closed ```python block. A reply that OPENS a fence and
+    never closes it is a completion that ran out of budget in the middle of the program, and that
+    is visible in the text itself, so it does not depend on `finish_reason` — which the Zig engine
+    does not return. A truncated reply used to be scored `SYNTAX_ERROR invalid syntax
+    (sol.py, line 1)` because the extractor handed back raw text whose first line was the fence:
+    27 of the untrained control's 104 internal items hit the 1400-token cap and 6 of them were
+    these fake syntax errors, while the LoRA arm hits the cap on 0 of 104.
+    """
+    if not text.strip():
+        return "empty"
+    n = text.count("```")
+    if n == 0:
+        return "bare"
+    return "closed" if n % 2 == 0 else "open"
+
+
 def extract_code(text):
     blocks = CODE_RE.findall(text)
     if not blocks:
+        # An open fence with no closing pair: the model was cut off at max_tokens before it wrote
+        # the ```. Returning the raw text (the old behaviour) executed a file whose first line was
+        # "```python", so every truncation came back as SYNTAX_ERROR at line 1 and was reported as
+        # "the model wrote invalid Python". Take the body and let it fail on its merits; `fence_state`
+        # and `finish_reason` are what say why. This can only ever be fairer to a truncated reply,
+        # so it must be recorded as a harness change and both arms re-baselined under it.
+        opened = FENCE_OPEN_RE.search(text)
+        if opened:
+            return text[opened.end():]
         return text if "def " in text or "class " in text else ""
     if len(blocks) > 1:
         # models that split imports/funcs across blocks: concatenate in order
@@ -79,6 +139,51 @@ try:
     from tests_extra import EXTRA
 except ImportError:
     EXTRA = {}
+
+
+def _code_only(fn):
+    """`fn`'s source with comments and docstrings removed, as an AST dump.
+
+    Comments must not change a fingerprint, or the gate gets bypassed the first time someone fixes
+    a typo; behaviour must, or the gate is decorative. The AST gives exactly that split.
+    """
+    import ast
+    import inspect
+    import textwrap
+
+    # dedent first: `inspect.getsource` on a nested function returns it at its own indentation,
+    # which `ast.parse` rejects — and the `except` below would then return "unknown", i.e. the
+    # gate would quietly stop gating. Same failure shape as everything else here.
+    tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            body = getattr(node, "body", [])
+            if (body and isinstance(body[0], ast.Expr)
+                    and isinstance(getattr(body[0], "value", None), ast.Constant)
+                    and isinstance(body[0].value.value, str)):
+                node.body = body[1:] or [ast.Pass()]
+    return ast.dump(tree)
+
+
+def harness_identity():
+    """Fingerprint of the code that turns a completion into a verdict.
+
+    A score is a function of five things: the prompts, the tests, the sharpening layer, the sampling
+    settings, and THE HARNESS — the extractor and the executor. Artifacts recorded the layer, learned
+    to record the prompts today, and never recorded the harness. That mattered the moment
+    `extract_code` changed: a fix that can only ever help a truncated reply would otherwise be paired
+    with baselines scored by the version that penalised truncation, and the scoreboard would print a
+    p-value for the difference. `answer` is in the hash too, because it decides whether an answer
+    living in `reasoning_content` counts.
+    """
+    import hashlib
+
+    try:
+        blob = "\n".join([SYSTEM] + [_code_only(f) for f in (answer, fence_state,
+                                                             extract_code, run_tests)])
+    except (OSError, TypeError, SyntaxError):
+        return "unknown"          # frozen or unreadable: never guess a fingerprint
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
 def sharpening_fingerprint():
@@ -316,13 +421,13 @@ def main():
                             sys.exit(2)
                         continue
                     consec_err = 0
-                    ch = resp["choices"][0]
-                    content = ch["message"].get("content") or ""
-                    if not content.strip():
-                        content = (ch["message"].get("reasoning_content")
-                                   or ch["message"].get("reasoning") or "")
+                    content, _usage, _finish = answer(resp)
                     code = extract_code(content)
-                    if not code:
+                    if not code or fence_state(content) == "open":
+                        # A truncated completion is not a trace: the program stops mid-write, and
+                        # while an incomplete program almost never passes the asserts, "almost" is
+                        # not a rule for training data. The harvest path is the one place a harness
+                        # change can silently corrupt the NEXT round.
                         continue
                     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                         status, _ = run_tests(wd, code, tests_of(prob))
@@ -376,21 +481,27 @@ def main():
                     sys.exit(2)
                 continue
             consec_err = 0
-            ch = resp["choices"][0]
-            content = ch["message"].get("content") or ""
-            if not content.strip():  # some engines put the answer in reasoning
-                content = (ch["message"].get("reasoning_content")
-                           or ch["message"].get("reasoning") or "")
+            content, usage, finish = answer(resp)
+            fence = fence_state(content)
             code = extract_code(content)
-            usage = resp.get("usage") or {}
             secs = time.time() - t0
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                 status, detail = run_tests(wd, code, tests_of(prob)) if code else ("NO_CODE", "")
+            if status != "PASS" and (finish == "length" or fence == "open"):
+                # The program was cut off mid-write. Renaming the verdict does not change any
+                # score — `ok` is False either way — but it stops the run from claiming the model
+                # wrote invalid code when the budget ran out, which is what 6 of the control's
+                # "SYNTAX_ERROR line 1" items were. `finish` is None on the Zig engine, so the
+                # fence is what carries this on :11250.
+                status = "TRUNCATED"
             ok = status == "PASS"
             passed += ok
             results.append(dict(
                 id=prob["id"], rep=rep, tier=prob.get("tier", 1), status=status, ok=ok,
                 completion_tokens=usage.get("completion_tokens"),
+                # None means the ENGINE did not report it, which is not the same as "stopped
+                # normally": mlx-serve answers, the Zig build may not. Never treat it as False.
+                finish_reason=finish, fence=fence,
                 seconds=round(secs, 1),
                 detail="" if ok else (detail + "\n--code-head--\n" + code[:400])[:900],
             ))
@@ -405,7 +516,7 @@ def main():
     path.write_text(json.dumps(dict(
         model=model, base_url=args.base_url, temperature=args.temperature,
         max_tokens=args.max_tokens, extra=extra, passed=passed, total=len(results),
-        sharpening=sharp,
+        sharpening=sharp, harness=harness_identity(),
         results=results,
     ), indent=2))
     print(f"\n{passed}/{len(results)} passed -> {path}")

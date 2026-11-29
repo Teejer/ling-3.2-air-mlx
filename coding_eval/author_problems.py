@@ -48,7 +48,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from problems import PROBLEMS  # noqa: E402
-from run_eval import run_tests  # noqa: E402
+from run_eval import answer, run_tests  # noqa: E402
 # Module level, on purpose. Every user below (`R.resolve`, `R.source_of`) used to carry its own
 # `import references as R`, and when the alias refactor rewrote `emit_extra`'s lookup it missed that
 # the function had none: `--from-report`, the path that REGENERATES the sharpening layer, died with
@@ -1831,7 +1831,10 @@ def call(base, model, prompt, temperature, extra, timeout, max_tokens=8000):
                                  data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        # `answer()`, not `["choices"][0]["message"]["content"]`: an engine that answers through
+        # `reasoning_content` leaves `content` blank, and this function's callers read a blank as
+        # "the teacher produced nothing" (parse_array -> []) rather than "we did not look".
+        return answer(json.load(r))[0]
 
 
 def parse_array(text):

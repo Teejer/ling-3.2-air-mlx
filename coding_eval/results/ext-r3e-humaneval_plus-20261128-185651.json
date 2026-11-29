@@ -1,0 +1,1485 @@
+{
+  "model": "Ling-3.2-air-MLX-mixed-4-8bit-r3e",
+  "base_url": "http://127.0.0.1:11250",
+  "temperature": 0.0,
+  "max_tokens": 1400,
+  "passed": 146,
+  "total": 163,
+  "suite": "humaneval_plus",
+  "external_pack": "humaneval_plus.jsonl",
+  "sharpening": null,
+  "limits": {
+    "cpu": 20,
+    "as_bytes": 4294967296
+  },
+  "protocol": "greedy, one sample, same SYSTEM prompt and harness as the internal suite",
+  "results": [
+    {
+      "id": "HumanEval-0",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-1",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-2",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "HumanEval-3",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-4",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "HumanEval-5",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-6",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-7",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "HumanEval-8",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-9",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-10",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-11",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "HumanEval-12",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "HumanEval-13",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "HumanEval-14",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "HumanEval-15",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "HumanEval-16",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "HumanEval-17",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-18",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-19",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-20",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "HumanEval-21",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-22",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "HumanEval-23",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "HumanEval-24",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "HumanEval-25",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-26",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-27",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.7
+    },
+    {
+      "id": "HumanEval-28",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.8
+    },
+    {
+      "id": "HumanEval-29",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "HumanEval-30",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-31",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-33",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-34",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "HumanEval-35",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-36",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-37",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-38",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-39",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 9.0
+    },
+    {
+      "id": "HumanEval-40",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "HumanEval-41",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-42",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-43",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-44",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "HumanEval-45",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.7
+    },
+    {
+      "id": "HumanEval-46",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "HumanEval-47",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-48",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "HumanEval-49",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-50",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.8
+    },
+    {
+      "id": "HumanEval-51",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-52",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "HumanEval-53",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.7
+    },
+    {
+      "id": "HumanEval-54",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-55",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "HumanEval-56",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-57",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-58",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-59",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-60",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "HumanEval-61",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-62",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-63",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-64",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-65",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-66",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-67",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "HumanEval-68",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "HumanEval-69",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "HumanEval-70",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-71",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-72",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-73",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-74",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-75",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "HumanEval-76",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-77",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-78",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "HumanEval-79",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-80",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-81",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.5
+    },
+    {
+      "id": "HumanEval-82",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-83",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 8.0
+    },
+    {
+      "id": "HumanEval-84",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "HumanEval-85",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "HumanEval-86",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-87",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "HumanEval-88",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "HumanEval-89",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-90",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-91",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "HumanEval-92",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-93",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-94",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.5
+    },
+    {
+      "id": "HumanEval-95",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-96",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "HumanEval-97",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-98",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "HumanEval-99",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-100",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-101",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-102",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-103",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-104",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-105",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.9
+    },
+    {
+      "id": "HumanEval-106",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-107",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "HumanEval-108",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-109",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "HumanEval-110",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-111",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "HumanEval-112",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-113",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-114",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-115",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "HumanEval-116",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-117",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-118",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-119",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "HumanEval-120",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-121",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-122",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-123",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "HumanEval-124",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 4.4
+    },
+    {
+      "id": "HumanEval-125",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-126",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "HumanEval-127",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-128",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-129",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 7.5
+    },
+    {
+      "id": "HumanEval-130",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR IndexError list index out of range",
+      "detail": "RUNTIME_ERROR IndexError list index out of range",
+      "completion_tokens": 0,
+      "seconds": 4.1
+    },
+    {
+      "id": "HumanEval-131",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-132",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-133",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-134",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-135",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-136",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "HumanEval-137",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "HumanEval-138",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "HumanEval-139",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 11.0
+    },
+    {
+      "id": "HumanEval-140",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "HumanEval-141",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "HumanEval-142",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-143",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-144",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-145",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-146",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "HumanEval-147",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 8.8
+    },
+    {
+      "id": "HumanEval-148",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "HumanEval-149",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "HumanEval-150",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "HumanEval-151",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "HumanEval-152",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.8
+    },
+    {
+      "id": "HumanEval-153",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "HumanEval-154",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-155",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-156",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "HumanEval-157",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "HumanEval-158",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "HumanEval-159",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "HumanEval-160",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "HumanEval-161",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "HumanEval-162",
+      "tier": 2,
+      "ok": false,
+      "status": "IMPORT_ERROR ModuleNotFoundError No module named 'hashq'",
+      "detail": "IMPORT_ERROR ModuleNotFoundError No module named 'hashq'",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "HumanEval-163",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 31, in check\n  File \"<string>\", line 24, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    }
+  ]
+}

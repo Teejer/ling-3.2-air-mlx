@@ -34,8 +34,8 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from run_eval import (SYSTEM, extract_code, loaded_model,  # noqa: E402
-                      run_tests, sharpening_fingerprint)
+from run_eval import (SYSTEM, answer, extract_code, fence_state,  # noqa: E402
+                      harness_identity, loaded_model, run_tests, sharpening_fingerprint)
 
 HERE = Path(__file__).parent
 EXTERNAL = HERE / "external"
@@ -261,13 +261,24 @@ def main():
                                              temperature=args.temperature)).encode(),
                                          headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=args.timeout) as r:
-                txt = json.load(r)["choices"][0]
-            code = extract_code(txt["message"]["content"])
+                body = json.load(r)
+            # `answer()` reads the ENVELOPE. The old code did `["choices"][0]` first and then asked
+            # the choice for `usage`, which lives beside `choices`, so every external artifact
+            # recorded completion_tokens 0 — including the run whose question was whether 48
+            # unanswered items were empty or merely unextracted.
+            content, usage, finish = answer(body)
+            fence = fence_state(content)
+            code = extract_code(content)
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                 st, detail = run_tests(wd, code, p["tests"], **LIMITS) if code \
                     else ("NO_CODE", "")
+            if st != "PASS" and (finish == "length" or fence == "open"):
+                st = "TRUNCATED"      # out of budget, not out of competence: still a fail, but the
+                                       # honest name for it (see run_eval for why this is a label,
+                                       # not a score change)
             rows.append(dict(id=p["id"], tier=2, ok=st == "PASS", status=st, detail=detail[:300],
-                             completion_tokens=txt.get("usage", {}).get("completion_tokens", 0),
+                             completion_tokens=usage.get("completion_tokens"),
+                             finish_reason=finish, fence=fence,
                              seconds=round(time.time() - t0, 1)))
             print(f"  {p['id']:28s} {st}"
                   + (f"  {detail[:70]}" if st != "PASS" else ""), flush=True)
@@ -278,6 +289,11 @@ def main():
             # NOT our suite: no sharpening layer, no DOMAIN, no references.py. Recorded so a
             # comparison across the boundary is refused rather than merely wrong.
             suite=name, external_pack=PACKS[name], sharpening=None,
+            # our suite's layer does not apply here, but the EXTRACTOR and EXECUTOR do, and they
+            # changed on 2026-11-28 (a truncated completion used to be scored as a syntax error in
+            # the model's own code). Without this, a fixed-harness arm could be paired with a
+            # pre-fix baseline and the difference would be the harness.
+            harness=harness_identity(),
             limits=LIMITS, protocol="greedy, one sample, same SYSTEM prompt and harness as the "
                                     "internal suite", results=rows), indent=2))
         print(f"{sum(r['ok'] for r in rows)}/{len(rows)} -> {out}")

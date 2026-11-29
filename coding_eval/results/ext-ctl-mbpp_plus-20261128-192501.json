@@ -1,0 +1,3411 @@
+{
+  "model": "Ling-3.2-air-MLX-mixed-4-8bit",
+  "base_url": "http://127.0.0.1:11250",
+  "temperature": 0.0,
+  "max_tokens": 1400,
+  "passed": 289,
+  "total": 377,
+  "suite": "mbpp_plus",
+  "external_pack": "mbpp_plus.jsonl",
+  "sharpening": null,
+  "limits": {
+    "cpu": 20,
+    "as_bytes": 4294967296
+  },
+  "protocol": "greedy, one sample, same SYSTEM prompt and harness as the internal suite",
+  "results": [
+    {
+      "id": "mbpp-2",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-3",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-4",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-6",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 9.1
+    },
+    {
+      "id": "mbpp-7",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 29, in <module>\n  File \"<string>\", line 23, in assertion\nAssertionError: out: {'long', 'with', 'This', 'least', 'words', 'very', 'characters', 'string', 'long.', 'that'}, exp: {'long', 'with', 'This', 'least', 'words', 'very', 'characters', 'string', 'that'}",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-8",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-9",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.1
+    },
+    {
+      "id": "mbpp-11",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.2
+    },
+    {
+      "id": "mbpp-12",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-14",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-16",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: False, exp: True",
+      "completion_tokens": 0,
+      "seconds": 7.9
+    },
+    {
+      "id": "mbpp-17",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-18",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-19",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "mbpp-20",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-56",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-57",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-58",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-59",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "mbpp-61",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 10.7
+    },
+    {
+      "id": "mbpp-62",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-63",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.6
+    },
+    {
+      "id": "mbpp-64",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-65",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.1
+    },
+    {
+      "id": "mbpp-66",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-67",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.0
+    },
+    {
+      "id": "mbpp-68",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.9
+    },
+    {
+      "id": "mbpp-69",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "mbpp-70",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-71",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.0
+    },
+    {
+      "id": "mbpp-72",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-74",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: False, exp: True",
+      "completion_tokens": 0,
+      "seconds": 4.4
+    },
+    {
+      "id": "mbpp-75",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.2
+    },
+    {
+      "id": "mbpp-77",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.6
+    },
+    {
+      "id": "mbpp-79",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "mbpp-80",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-82",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "detail": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-84",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 7.2
+    },
+    {
+      "id": "mbpp-85",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-86",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-87",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 8.5
+    },
+    {
+      "id": "mbpp-88",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-89",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-90",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-91",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-92",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: False, exp: True",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-93",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-94",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "mbpp-95",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-96",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.7
+    },
+    {
+      "id": "mbpp-97",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-98",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-99",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: , exp: -101",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-100",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.9
+    },
+    {
+      "id": "mbpp-101",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-102",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: PythonProgram, exp: ___PythonProgram",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-103",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.4
+    },
+    {
+      "id": "mbpp-104",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.5
+    },
+    {
+      "id": "mbpp-105",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-106",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-108",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.9
+    },
+    {
+      "id": "mbpp-109",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.9
+    },
+    {
+      "id": "mbpp-111",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.4
+    },
+    {
+      "id": "mbpp-113",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: False, exp: None",
+      "completion_tokens": 0,
+      "seconds": 8.1
+    },
+    {
+      "id": "mbpp-116",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-118",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-119",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR IndexError list index out of range",
+      "detail": "RUNTIME_ERROR IndexError list index out of range",
+      "completion_tokens": 0,
+      "seconds": 6.9
+    },
+    {
+      "id": "mbpp-120",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.4
+    },
+    {
+      "id": "mbpp-123",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 220, exp: 504",
+      "completion_tokens": 0,
+      "seconds": 11.0
+    },
+    {
+      "id": "mbpp-124",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.1
+    },
+    {
+      "id": "mbpp-125",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.6
+    },
+    {
+      "id": "mbpp-126",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_OUTPUT",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 24.2
+    },
+    {
+      "id": "mbpp-127",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-128",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-129",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.0
+    },
+    {
+      "id": "mbpp-130",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 8, exp: 6",
+      "completion_tokens": 0,
+      "seconds": 5.9
+    },
+    {
+      "id": "mbpp-131",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.6
+    },
+    {
+      "id": "mbpp-132",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-133",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-135",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-137",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 28, in <module>\n  File \"<string>\", line 20, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-138",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.6
+    },
+    {
+      "id": "mbpp-139",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "detail": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-140",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-141",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.8
+    },
+    {
+      "id": "mbpp-142",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.7
+    },
+    {
+      "id": "mbpp-145",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-160",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.9
+    },
+    {
+      "id": "mbpp-161",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR TypeError unhashable type: 'list'",
+      "detail": "RUNTIME_ERROR TypeError unhashable type: 'list'",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-162",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-165",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.6
+    },
+    {
+      "id": "mbpp-166",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-167",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-168",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-170",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-171",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "mbpp-172",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "mbpp-222",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-223",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR IndexError list index out of range",
+      "detail": "RUNTIME_ERROR IndexError list index out of range",
+      "completion_tokens": 0,
+      "seconds": 6.7
+    },
+    {
+      "id": "mbpp-224",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-226",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-227",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-230",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-232",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-233",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.4
+    },
+    {
+      "id": "mbpp-234",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.8
+    },
+    {
+      "id": "mbpp-235",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.1
+    },
+    {
+      "id": "mbpp-237",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.1
+    },
+    {
+      "id": "mbpp-238",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-239",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.3
+    },
+    {
+      "id": "mbpp-240",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.5
+    },
+    {
+      "id": "mbpp-242",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-244",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR ValueError isqrt() argument must be nonnegative",
+      "detail": "RUNTIME_ERROR ValueError isqrt() argument must be nonnegative",
+      "completion_tokens": 0,
+      "seconds": 5.5
+    },
+    {
+      "id": "mbpp-245",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.0
+    },
+    {
+      "id": "mbpp-247",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.2
+    },
+    {
+      "id": "mbpp-250",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-251",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-252",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.8
+    },
+    {
+      "id": "mbpp-253",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 7.7
+    },
+    {
+      "id": "mbpp-255",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.2
+    },
+    {
+      "id": "mbpp-256",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-257",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-259",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.8
+    },
+    {
+      "id": "mbpp-260",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.6
+    },
+    {
+      "id": "mbpp-261",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 19, in assertion\nAssertionError",
+      "completion_tokens": 0,
+      "seconds": 4.8
+    },
+    {
+      "id": "mbpp-262",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-264",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-265",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.8
+    },
+    {
+      "id": "mbpp-266",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-267",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR TypeError 'float' object cannot be interpreted as an integer",
+      "detail": "RUNTIME_ERROR TypeError 'float' object cannot be interpreted as an integer",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-268",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-269",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-270",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-271",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.8
+    },
+    {
+      "id": "mbpp-272",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-273",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "mbpp-274",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-276",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "detail": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "completion_tokens": 0,
+      "seconds": 5.6
+    },
+    {
+      "id": "mbpp-277",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-278",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 6, exp: 5",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-279",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "mbpp-280",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-281",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-282",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-283",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "mbpp-284",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "mbpp-285",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-286",
+      "tier": 2,
+      "ok": false,
+      "status": "SYNTAX_ERROR invalid syntax (sol.py, line 1)",
+      "detail": "SYNTAX_ERROR invalid syntax (sol.py, line 1)",
+      "completion_tokens": 0,
+      "seconds": 13.1
+    },
+    {
+      "id": "mbpp-287",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-290",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.2
+    },
+    {
+      "id": "mbpp-292",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-293",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-294",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 7.5, exp: False",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-296",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-297",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-299",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.8
+    },
+    {
+      "id": "mbpp-300",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "detail": "RUNTIME_ERROR NameError name 'math' is not defined",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-301",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.3
+    },
+    {
+      "id": "mbpp-305",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: (), exp: None",
+      "completion_tokens": 0,
+      "seconds": 4.5
+    },
+    {
+      "id": "mbpp-306",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.8
+    },
+    {
+      "id": "mbpp-308",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-309",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-310",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.3
+    },
+    {
+      "id": "mbpp-311",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.0
+    },
+    {
+      "id": "mbpp-312",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-388",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-389",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "mbpp-390",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-391",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-392",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 10.7
+    },
+    {
+      "id": "mbpp-394",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-395",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "mbpp-397",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-398",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.5
+    },
+    {
+      "id": "mbpp-404",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-405",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-406",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.7
+    },
+    {
+      "id": "mbpp-409",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-410",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 2.5, exp: 5",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "mbpp-412",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-413",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-414",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-415",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.5
+    },
+    {
+      "id": "mbpp-418",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-419",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 11.2
+    },
+    {
+      "id": "mbpp-420",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-421",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-422",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "mbpp-424",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-425",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-426",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-427",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 026-1-2021, exp: 02-1-20216",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-428",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-429",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.0
+    },
+    {
+      "id": "mbpp-430",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.2
+    },
+    {
+      "id": "mbpp-432",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-433",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-435",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-436",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-437",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-439",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-440",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.3
+    },
+    {
+      "id": "mbpp-441",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-445",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.7
+    },
+    {
+      "id": "mbpp-446",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.9
+    },
+    {
+      "id": "mbpp-447",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-448",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 0, exp: 5",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-450",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-451",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: , exp:",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-453",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.1
+    },
+    {
+      "id": "mbpp-454",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.7
+    },
+    {
+      "id": "mbpp-455",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-456",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-457",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-458",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-459",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: hi%^%!s&a(m)est%i*ng, exp: hisamesting",
+      "completion_tokens": 0,
+      "seconds": 10.8
+    },
+    {
+      "id": "mbpp-460",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-462",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.4
+    },
+    {
+      "id": "mbpp-463",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-465",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-468",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.0
+    },
+    {
+      "id": "mbpp-470",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-471",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.4
+    },
+    {
+      "id": "mbpp-472",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-473",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.1
+    },
+    {
+      "id": "mbpp-474",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-475",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-476",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-477",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-478",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-479",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.6
+    },
+    {
+      "id": "mbpp-554",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-555",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "mbpp-556",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 30, exp: 25",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-557",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-558",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 14, exp: 8",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-559",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.4
+    },
+    {
+      "id": "mbpp-560",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-562",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-563",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-564",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: -11, exp: 1",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-565",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-566",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "mbpp-567",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-568",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-569",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-572",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-573",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.6
+    },
+    {
+      "id": "mbpp-576",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: False, exp: True",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-577",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR TypeError 'float' object cannot be interpreted as an integer",
+      "detail": "RUNTIME_ERROR TypeError 'float' object cannot be interpreted as an integer",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-578",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.6
+    },
+    {
+      "id": "mbpp-579",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.7
+    },
+    {
+      "id": "mbpp-580",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.1
+    },
+    {
+      "id": "mbpp-581",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.9
+    },
+    {
+      "id": "mbpp-583",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-585",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-586",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-587",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-588",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "mbpp-589",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR ValueError isqrt() argument must be nonnegative",
+      "detail": "RUNTIME_ERROR ValueError isqrt() argument must be nonnegative",
+      "completion_tokens": 0,
+      "seconds": 6.1
+    },
+    {
+      "id": "mbpp-591",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-592",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 10.1
+    },
+    {
+      "id": "mbpp-593",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 0.0.0.0, exp: 0...",
+      "completion_tokens": 0,
+      "seconds": 6.2
+    },
+    {
+      "id": "mbpp-594",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.2
+    },
+    {
+      "id": "mbpp-596",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-597",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: False, exp: True",
+      "completion_tokens": 0,
+      "seconds": 7.3
+    },
+    {
+      "id": "mbpp-598",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-599",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-600",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.9
+    },
+    {
+      "id": "mbpp-602",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-603",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.0
+    },
+    {
+      "id": "mbpp-604",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-605",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.7
+    },
+    {
+      "id": "mbpp-606",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-607",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.7
+    },
+    {
+      "id": "mbpp-608",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-610",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: [1, 1, 2, 4, 4, 5, 1], exp: [1, 1, 3, 4, 4, 5, 1]",
+      "completion_tokens": 0,
+      "seconds": 3.9
+    },
+    {
+      "id": "mbpp-611",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.3
+    },
+    {
+      "id": "mbpp-612",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-614",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-615",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 9.8
+    },
+    {
+      "id": "mbpp-616",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-618",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-619",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-620",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 3, exp: 4",
+      "completion_tokens": 0,
+      "seconds": 5.6
+    },
+    {
+      "id": "mbpp-622",
+      "tier": 2,
+      "ok": false,
+      "status": "SYNTAX_ERROR invalid syntax (sol.py, line 1)",
+      "detail": "SYNTAX_ERROR invalid syntax (sol.py, line 1)",
+      "completion_tokens": 0,
+      "seconds": 12.0
+    },
+    {
+      "id": "mbpp-623",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-624",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.8
+    },
+    {
+      "id": "mbpp-626",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-628",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-629",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.2
+    },
+    {
+      "id": "mbpp-630",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR ValueError too many values to unpack (expected 2)",
+      "detail": "RUNTIME_ERROR ValueError too many values to unpack (expected 2)",
+      "completion_tokens": 0,
+      "seconds": 4.2
+    },
+    {
+      "id": "mbpp-631",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-632",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-633",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-635",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.5
+    },
+    {
+      "id": "mbpp-637",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.8
+    },
+    {
+      "id": "mbpp-638",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 9.9
+    },
+    {
+      "id": "mbpp-639",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 17, exp: 0",
+      "completion_tokens": 0,
+      "seconds": 4.0
+    },
+    {
+      "id": "mbpp-641",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.7
+    },
+    {
+      "id": "mbpp-643",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.8
+    },
+    {
+      "id": "mbpp-644",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-720",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-721",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-722",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 10.6
+    },
+    {
+      "id": "mbpp-723",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.7
+    },
+    {
+      "id": "mbpp-724",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.7
+    },
+    {
+      "id": "mbpp-725",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-726",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-728",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.0
+    },
+    {
+      "id": "mbpp-730",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.4
+    },
+    {
+      "id": "mbpp-731",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-732",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.7
+    },
+    {
+      "id": "mbpp-733",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.1
+    },
+    {
+      "id": "mbpp-734",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.1
+    },
+    {
+      "id": "mbpp-735",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: True, exp: 3",
+      "completion_tokens": 0,
+      "seconds": 9.7
+    },
+    {
+      "id": "mbpp-736",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.1
+    },
+    {
+      "id": "mbpp-737",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-739",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 44721359549995793928183473374625524708812367192231, exp: 44721359549995794750898931231328928455603737591808",
+      "completion_tokens": 0,
+      "seconds": 4.7
+    },
+    {
+      "id": "mbpp-740",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-741",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.1
+    },
+    {
+      "id": "mbpp-742",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.0
+    },
+    {
+      "id": "mbpp-743",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.4
+    },
+    {
+      "id": "mbpp-744",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-745",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.6
+    },
+    {
+      "id": "mbpp-748",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: My Name Is A I And I Am Here To Help You, exp: My Name Is AI And IAm Here To Help You",
+      "completion_tokens": 0,
+      "seconds": 4.2
+    },
+    {
+      "id": "mbpp-749",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.4
+    },
+    {
+      "id": "mbpp-750",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-751",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 11.4
+    },
+    {
+      "id": "mbpp-752",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.2
+    },
+    {
+      "id": "mbpp-753",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-754",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.8
+    },
+    {
+      "id": "mbpp-755",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.7
+    },
+    {
+      "id": "mbpp-757",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 5, exp: 6",
+      "completion_tokens": 0,
+      "seconds": 9.6
+    },
+    {
+      "id": "mbpp-758",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-759",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: True, exp: False",
+      "completion_tokens": 0,
+      "seconds": 5.0
+    },
+    {
+      "id": "mbpp-760",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.3
+    },
+    {
+      "id": "mbpp-762",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-763",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.6
+    },
+    {
+      "id": "mbpp-764",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.4
+    },
+    {
+      "id": "mbpp-765",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_OUTPUT",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 25.7
+    },
+    {
+      "id": "mbpp-766",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.6
+    },
+    {
+      "id": "mbpp-767",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.8
+    },
+    {
+      "id": "mbpp-769",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.4
+    },
+    {
+      "id": "mbpp-770",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-771",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: True, exp: False",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-772",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.3
+    },
+    {
+      "id": "mbpp-773",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.8
+    },
+    {
+      "id": "mbpp-775",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-777",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 8.2
+    },
+    {
+      "id": "mbpp-778",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 5.6
+    },
+    {
+      "id": "mbpp-780",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 9.2
+    },
+    {
+      "id": "mbpp-781",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_OUTPUT",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 22.4
+    },
+    {
+      "id": "mbpp-782",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.3
+    },
+    {
+      "id": "mbpp-784",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.9
+    },
+    {
+      "id": "mbpp-785",
+      "tier": 2,
+      "ok": false,
+      "status": "RUNTIME_ERROR ValueError invalid literal for int() with base 10: '(7'",
+      "detail": "RUNTIME_ERROR ValueError invalid literal for int() with base 10: '(7'",
+      "completion_tokens": 0,
+      "seconds": 4.2
+    },
+    {
+      "id": "mbpp-786",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 6.0
+    },
+    {
+      "id": "mbpp-787",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.9
+    },
+    {
+      "id": "mbpp-788",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.6
+    },
+    {
+      "id": "mbpp-790",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: True, exp: False",
+      "completion_tokens": 0,
+      "seconds": 2.5
+    },
+    {
+      "id": "mbpp-791",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.1
+    },
+    {
+      "id": "mbpp-792",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 3, exp: 1",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-793",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 13.3
+    },
+    {
+      "id": "mbpp-794",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 4.9
+    },
+    {
+      "id": "mbpp-796",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.9
+    },
+    {
+      "id": "mbpp-797",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.6
+    },
+    {
+      "id": "mbpp-798",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.0
+    },
+    {
+      "id": "mbpp-799",
+      "tier": 2,
+      "ok": false,
+      "status": "NO_CODE",
+      "detail": "",
+      "completion_tokens": 0,
+      "seconds": 12.6
+    },
+    {
+      "id": "mbpp-800",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 21, in assertion\nAssertionError: out: pythonprogram, exp: python\nprogram",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    },
+    {
+      "id": "mbpp-801",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.4
+    },
+    {
+      "id": "mbpp-803",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 3.5
+    },
+    {
+      "id": "mbpp-804",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 1.5
+    },
+    {
+      "id": "mbpp-805",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.7
+    },
+    {
+      "id": "mbpp-806",
+      "tier": 2,
+      "ok": false,
+      "status": "ASSERT_FAIL",
+      "detail": "ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in assertion\nAssertionError: out: 1, exp: 0",
+      "completion_tokens": 0,
+      "seconds": 3.1
+    },
+    {
+      "id": "mbpp-807",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.2
+    },
+    {
+      "id": "mbpp-808",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 0.8
+    },
+    {
+      "id": "mbpp-809",
+      "tier": 2,
+      "ok": true,
+      "status": "PASS",
+      "detail": "ALL_OK",
+      "completion_tokens": 0,
+      "seconds": 2.8
+    }
+  ]
+}

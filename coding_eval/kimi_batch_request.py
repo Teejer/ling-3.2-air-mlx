@@ -142,7 +142,7 @@ def plan(args):
 
 def ingest(args):
     """Batch responses -> traces, keeping only code that passes the tests here."""
-    from run_eval import extract_code, run_tests, SYSTEM, tests_of
+    from run_eval import answer, extract_code, fence_state, run_tests, SYSTEM, tests_of
     probs, holdout = problem_index()
     src = Path(args.ingest)
     traces = src.with_name(f"traces-{src.stem}.jsonl")
@@ -169,11 +169,7 @@ def ingest(args):
             body = (rec.get("response") or {}).get("body") or {}
             for u, v in (body.get("usage") or {}).items():
                 usage[u] = usage.get(u, 0) + (v if isinstance(v, int) else 0)
-            ch = (body.get("choices") or [{}])[0]
-            msg = ch.get("message") or {}
-            content = msg.get("content") or ""
-            if not content.strip():
-                content = msg.get("reasoning_content") or msg.get("reasoning") or ""
+            content, _u, finish = answer(body)      # one extractor, see run_eval.answer
             code = extract_code(content)
             if not code:
                 outcomes[cid] = "NO_CODE"
@@ -181,6 +177,12 @@ def ingest(args):
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                 status, detail = run_tests(wd, code, tests_of(prob))
             if status != "PASS":
+                if finish == "length" or fence_state(content) == "open":
+                    # excluded from the traces either way, but a completion cut off at the cap is
+                    # not evidence about the model's coding, and lumping it in with ASSERT_FAIL
+                    # makes the per-problem yield read like a capability result.
+                    outcomes[cid] = "TRUNCATED"
+                    continue
                 outcomes[cid] = f"FAIL:{status}"
                 continue
             norm = re.sub(r"\s+", " ", code).strip()

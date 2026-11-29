@@ -25,9 +25,10 @@ from problems import HOLDOUT_IDS  # noqa: E402
 
 def load(path):
     d = json.loads(Path(path).read_text())
-    per, reps = {}, {}
+    per, reps, statuses = {}, {}, {}
     for r in d["results"]:
         per.setdefault(r["id"], []).append(bool(r["ok"]))
+        statuses.setdefault(r["id"], []).append(r.get("status", ""))
         reps[r["id"]] = reps.get(r["id"], 0) + 1
     sharp = d.get("sharpening") or {}
     # Two fingerprints, because a score depends on two things the harness controls: the asserts it
@@ -41,15 +42,38 @@ def load(path):
              "suite_sha": sharp.get("suite_sha") or "none-recorded"}
     return dict(name=d.get("tag") or Path(path).stem, path=path, passed=per,
                 sharp=sharp, temperature=d.get("temperature", 0.0),
+                # the extractor and executor are part of what a score means: the day extract_code
+                # stopped turning a truncated completion into a fake SYNTAX_ERROR, every baseline
+                # scored by the old extractor became incomparable. Unrecorded is its own value.
+                harness=d.get("harness") or "none-recorded",
+                statuses=statuses,
                 reps=max(reps.values()), n=len(per))
 
 
 def label(d):
     s = d["sharp"]
     layer = ("layer UNRECORDED" if s["sha256"] == "none-recorded" else f"suite[{s['sha256']}]")
-    layer += f" prompts[{s['suite_sha']}]"
+    layer += f" prompts[{s['suite_sha']}] hx[{d['harness'][:6]}]"
     extra = f" temp {d['temperature']:g}" + (f" reps {d['reps']}" if d["reps"] > 1 else "")
-    return f"{d['name']:22s} {layer:38s}{extra}"
+    return f"{d['name']:22s} {layer:52s}{extra}"
+
+
+def output_failures(d):
+    """How much of a score is "no program was shipped" rather than "the program was wrong".
+
+    The whole external result is this split: the LoRA produced an extractable program on every
+    problem and the base model did not on 48 of 540, and on the subset where both did the arms are
+    statistically indistinguishable. A score that does not show this is a number about formatting
+    wearing a number about coding. Counted per problem: a problem only counts here when EVERY rep
+    failed to produce a judgeable program, because one rep that did is a verdict.
+    """
+    kinds = {"NO_CODE": 0, "TRUNCATED": 0}
+    for statuses in d["statuses"].values():
+        for kind in kinds:
+            if all(str(s).startswith(kind) for s in statuses):
+                kinds[kind] += 1
+                break
+    return kinds
 
 
 def majority(flags):
@@ -79,15 +103,27 @@ def main():
         for d in runs:
             d["passed"] = {i: v for i, v in d["passed"].items() if i in HOLDOUT_IDS}
 
-    print(f"{'pack':22s} {'suite layer':38s}{'':6s}score   robust-pass (all 3)")
+    print(f"{'pack':22s} {'suite layer / prompt set / harness':52s}{'':6s}score   "
+          "robust-pass (all 3)")
     for d in runs:
         maj = {i: majority(v) for i, v in d["passed"].items()}
         rob = sum(1 for v in d["passed"].values() if all(v))
-        print(f"{label(d)} {sum(maj.values()):3d}/{d['n']:<3d}  {rob}")
+        of = output_failures(d)
+        noship = f"  no program: {of['NO_CODE']}"
+        if d["harness"] != "none-recorded":
+            noship += f" +{of['TRUNCATED']} trunc"
+        elif of["TRUNCATED"]:
+            noship += " (no TRUNCATED class in this run)"
+        else:
+            # the honest reading of an old artifact: truncations are hiding inside SYNTAX_ERROR
+            # and NO_CODE, because the extractor could not tell them apart
+            noship += " ?trunc hidden"
+        print(f"{label(d)} {sum(maj.values()):3d}/{d['n']:<3d}  {rob}{noship}")
 
-    # one composite key over BOTH fingerprints: a different layer or a different prompt set are
-    # both reasons the per-item pairs do not mean the same thing
-    layers = {f"{d['sharp']['sha256']}+{d['sharp']['suite_sha']}" for d in runs}
+    # one composite key over all THREE fingerprints: the asserts added, the prompt set, and the
+    # harness that turns a completion into a verdict. Any of the three can make per-item pairs mean
+    # different things, and the third used to be invisible.
+    layers = {f"{d['sharp']['sha256']}+{d['sharp']['suite_sha']}+hx{d['harness']}" for d in runs}
     if len(layers) > 1:
         print("\nREFUSING per-item comparison: these runs were scored under different "
               f"suites {sorted(layers)}.\nRe-baseline both arms, or read only the "

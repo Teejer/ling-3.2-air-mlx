@@ -44,7 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from author_problems import BANNED, asserts, mutate_verdict, parse_array  # noqa: E402
 from problems import HOLDOUT_IDS, PROBLEMS  # noqa: E402
-from run_eval import SYSTEM, extract_code, run_tests  # noqa: E402
+from run_eval import SYSTEM, answer, extract_code, fence_state, run_tests  # noqa: E402
 
 HERE = Path(__file__).parent
 VARDIR = HERE / "variants"
@@ -52,7 +52,14 @@ BY_ID = {p["id"]: p for p in PROBLEMS}
 
 
 def chat(base, model, user, temperature, max_tokens, timeout, system=None):
-    """POST /v1/chat/completions with the same message shape run_eval uses."""
+    """POST /v1/chat/completions with the same message shape run_eval uses.
+
+    Returns `(text, usage, finish_reason)` rather than a string, because the harvest loop cannot
+    tell a usable trace from a truncated one without them: `extract_code` used to turn a truncated
+    reply into a program starting with ``` (a fake syntax error), and now turns it into the first
+    N lines of a real one, which is the worse failure — an incomplete program that happens to pass
+    the variant's asserts would be written into the training file.
+    """
     msgs = ([{"role": "system", "content": system}] if system else []) + \
            [{"role": "user", "content": user}]
     body = dict(model=model, messages=msgs, temperature=temperature,
@@ -61,7 +68,8 @@ def chat(base, model, user, temperature, max_tokens, timeout, system=None):
                                  data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        return answer(json.load(r))         # see run_eval.answer: reasoning_content, and usage
+                                            # lives beside `choices`, not inside the choice
 
 MUTATIONS = (
     "boundary   same function, the edges become the point: empty, single element, longest "
@@ -178,10 +186,16 @@ def author(args):
     for prob in todo:
         got = []
         for attempt in range(2):
-            txt = chat(base, model, variant_prompt(prob, args.variants, seen),
-                       args.temperature, 8000, args.timeout)
+            txt, _usage, finish = chat(base, model, variant_prompt(prob, args.variants, seen),
+                                       args.temperature, 8000, args.timeout)
             got = [to_candidate(v, prob) for v in parse_array(txt)
                    if isinstance(v, dict) and v.get("variant_id")]
+            if finish == "length":
+                # A cut-off JSON array is bracket-sliced into a SHORTER list by parse_array, so a
+                # truncated answer looks like "the teacher authored fewer variants" and the round
+                # count quietly becomes the real story. Say which one it was.
+                print(f"  {prob['id']:28s} teacher hit the 8000-token cap: {len(got)} variants "
+                      f"may be truncated — raise --max-tokens if this is below --variants")
             if got:
                 break
             print(f"  {prob['id']:28s} no parsable variants, retrying")
@@ -239,20 +253,30 @@ def harvest(args):
         for parent, variants in sorted(by_parent.items()):
             kept_here = 0
             for c in variants:
-                got = passed = sampled = 0
+                got = passed = sampled = unusable = 0
                 for s in range(args.samples):
                     try:
-                        txt = chat(args.base_url, model, c["prompt"],
-                                   args.student_temperature, args.max_tokens, args.timeout,
-                                   system=SYSTEM)
+                        txt, usage, finish = chat(args.base_url, model, c["prompt"],
+                                                  args.student_temperature, args.max_tokens,
+                                                  args.timeout, system=SYSTEM)
                     except Exception as e:                       # noqa: BLE001
                         print(f"    {c['id']}: request failed {type(e).__name__}")
                         break
-                    code = extract_code(txt)
-                    if not code:
-                        continue
-                    tried += 1
+                    # Every sample counts in the denominator, including the ones that never
+                    # produced a program. Skipping them before `sampled += 1` made a variant look
+                    # usable at 4/5 and hid the reason 1 of 5 was "no code at all"; the rate is
+                    # what marks a variant suspect, so it has to include every failure mode.
                     sampled += 1
+                    tried += 1
+                    code = extract_code(txt)
+                    fence = fence_state(txt)
+                    if not code or finish == "length" or fence == "open":
+                        # `finish == "length"` is the engine saying it ran out of budget and
+                        # `fence == "open"` is the text saying the same thing; either way the
+                        # program is cut off mid-write and must not become a trace, even though
+                        # the extractor can now hand back a prefix that compiles.
+                        unusable += 1
+                        continue
                     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                         st, _ = run_tests(wd, code, c["tests"])
                     if st != "PASS":
@@ -276,10 +300,15 @@ def harvest(args):
                 rate = passed / sampled if sampled else 0.0
                 rates.setdefault(parent, []).append(rate)
                 note = ""
+                if unusable:
+                    # the count that used to disappear: no extractable program, or cut off at the
+                    # token cap. It is a formatting story, not a coding one, and the pass rate
+                    # alone cannot tell them apart.
+                    note = f"   [{unusable}/{sampled} never shipped a whole program]"
                 if sampled >= 8 and passed == 0:
                     # either genuinely too hard for the student, or the gold does not follow
                     # from the prompt — both mean "a human looks before this trains anything"
-                    note = "   <- suspect: nothing passed, check prompt vs reference"
+                    note += "   <- suspect: nothing passed, check prompt vs reference"
                     suspect.append(c["id"])
                 print(f"  {c['id']:40s} {passed}/{sampled} correct, {got} kept{note}")
             per_parent[parent] = kept_here
@@ -288,6 +317,9 @@ def harvest(args):
                   f"{(sum(rs) / len(rs) if rs else 0):.0%}")
     print(f"\n{kept}/{tried} sampled answers executed correctly "
           f"({kept / max(1, tried):.0%}) -> {out}")
+    print("note: the denominator includes samples that shipped no whole program (no code, or cut "
+          "off at --max-tokens); those are an output-format gap, not a coding one, and this "
+          "harvest keeps them out of the training file either way.")
     print("traces per parent:", json.dumps(per_parent))
     if suspect:
         print(f"suspect variants (0/{args.samples} or more passed): {suspect}")
