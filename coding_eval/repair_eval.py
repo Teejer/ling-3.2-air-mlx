@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from problems import PROBLEMS  # noqa: E402
+from author_problems import reference_source  # noqa: E402  (the pre-flight only)
 from run_eval import (SYSTEM, check_suite, extract_code, loaded_model,  # noqa: E402
                       run_tests, sharpening_fingerprint, tests_of)
 
@@ -50,6 +51,24 @@ def post(base, payload, timeout):
         return json.load(r)
 
 
+def _segment(src, lines, node):
+    """The source of one top-level statement, DECORATORS INCLUDED.
+
+    ast.get_source_segment() reports a FunctionDef from its `def` line, because decorator_list is
+    a separate field — so slicing a test block this way silently deleted `@retry(3)` and
+    `@cache`. The public half then called the UNWRAPPED function and reported its raw exception as
+    if it were a failing check on the model's code, and the private half of `retry_decorator`
+    demanded two calls from a function that could never be retried. Slice by line range instead,
+    starting at the earliest decorator.
+    """
+    first = node.lineno
+    for d in getattr(node, "decorator_list", []) or []:
+        first = min(first, d.lineno)
+    last = getattr(node, "end_lineno", None) or node.lineno
+    seg = "\n".join(lines[first - 1:last])
+    return seg or ast.get_source_segment(src, node)
+
+
 def split_tests(tests, frac):
     """(public block, private block, n_public) — deterministic, by source order.
 
@@ -59,7 +78,8 @@ def split_tests(tests, frac):
     that cost us a run today.
     """
     tree = ast.parse(tests)
-    stmts = [ast.get_source_segment(tests, node) for node in tree.body]
+    lines = tests.splitlines()
+    stmts = [_segment(tests, lines, node) for node in tree.body]
     stmts = [s for s in stmts if s and s.strip()]
     if not stmts:
         raise ValueError("problem has no executable statements to split")
@@ -123,6 +143,34 @@ def main():
         todo = [p for p in PROBLEMS if p["id"] in want]
     if args.limit:
         todo = todo[:args.limit]
+
+    # Pre-flight the feedback channel itself. The public half is supposed to be a runnable
+    # program that fails on a wrong answer; when it is not — a helper defined in the private
+    # half, a decorator that did not survive the split (both happened) — the model is shown a
+    # traceback from code it never wrote and every repair turn on that problem is noise. Better
+    # to spend a minute here than a run of the suite that cannot be interpreted. The reference
+    # must pass the public half on its own terms; if it does not, the split is broken.
+    broken, skipped = [], []
+    for p in todo:
+        pub, _priv, _n = split_tests(tests_of(p), args.public_frac)
+        ref_src = reference_source(p["id"])[1]
+        if ref_src is None:
+            # nothing to pre-flight against: a synthetic problem from the self-test, or a new id
+            # whose reference has not been written. Listed, never counted as checked.
+            skipped.append(p["id"])
+            continue
+        with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+            st, detail = run_tests(wd, ref_src, pub)
+        if st != "PASS":
+            broken.append(f"{p['id']}: the reference does not pass its own public half "
+                          f"({st} {detail[:70]})")
+    if broken:
+        sys.exit("refusing to run, the repair feedback would be misleading:\n  "
+                 + "\n  ".join(broken))
+    if skipped:
+        print(f"  pre-flight skipped {len(skipped)} (no reference): {', '.join(skipped)}")
+    else:
+        print(f"public halves verified green against the references ({len(todo)} problems)")
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
     first_rows, repair_rows = [], []

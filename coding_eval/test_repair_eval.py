@@ -3,7 +3,9 @@
 The thing worth testing is not whether the model can be talked into a fix — it is the three
 claims the protocol rests on:
 
-  1. the split loses no assert, and neither half is a syntax error, on the real suite;
+  1. the split loses no assert and no decorator, and the public half RUNS green against the
+     reference on the real suite — a half that raises for a reason unrelated to the answer is
+     feedback that misleads rather than helps;
   2. feedback only ever contains PUBLIC asserts, so the repair cannot be handed the answer;
   3. a repair turn is driven by the code the model just wrote, and only fires when a public
      check actually failed (public-pass/private-fail must NOT get a free retry).
@@ -131,6 +133,66 @@ def row(doc, pid):
     return next(r for r in doc["results"] if r["id"] == pid)
 
 
+def test_split_keeps_the_program_runnable():
+    """The public half must be a program that RUNS, not just text that compiles.
+
+    This is the bug the first version had: ast.get_source_segment() reports a FunctionDef from its
+    `def` line, so every decorator in a test block vanished from both halves. `retry_decorator`'s
+    public half then called the unwrapped function and reported a raw ValueError to the model as if
+    its own code had failed the check — while the private half demanded two calls from a function
+    that could no longer be retried. Nothing about that is a syntax error, so only executing the
+    half reveals it. Two checks: decorators survive, and the reference passes every public half.
+    """
+    print("split: the public half is executable on its own")
+    lost = []
+    for p in PROBLEMS:
+        tests = R.tests_of(p)
+        pub, priv, _n = R.split_tests(tests, 0.5)
+        want = sorted(l.strip() for l in tests.splitlines() if l.strip().startswith("@"))
+        got = sorted(l.strip() for l in (pub + "\n" + priv).splitlines()
+                     if l.strip().startswith("@"))
+        if want != got:
+            lost.append(f"{p['id']}: {want} -> {got}")
+    check(not lost, "no decorator is dropped by the split"
+          + (f" ({lost[:2]})" if lost else ""))
+
+    # a decorator this suite does not happen to use, so the guarantee is about the mechanism
+    deco = ("from functools import wraps\n"
+            "def tag(n):\n"
+            "    def d(fn):\n"
+            "        fn.t = n\n"
+            "        return fn\n"
+            "    return d\n"
+            "@tag(7)\n"
+            "def f(x):\n"
+            "    return x\n"
+            "assert f.t == 7\n"
+            "assert f(3) == 3\n")
+    pub, priv, _n = R.split_tests(deco, 0.5)
+    with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+        st, detail = R.run_tests(wd, "def unused():\n    return 1\n", deco)
+        check(st == "PASS", "the synthetic decorated block passes as a whole")
+        merged = R.run_tests(wd, "def unused():\n    return 1\n", pub + priv)
+        check(merged[0] == "PASS", f"halves recombined still pass ({merged[0]} {merged[1][:60]})")
+
+    # the real guarantee: for every problem, the reference has to satisfy the public half alone,
+    # because that is the program the model is shown failing. 2s for all 104, so no excuse to skip
+    from author_problems import reference_source
+    not_green = []
+    with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+        for p in PROBLEMS:
+            ref = reference_source(p["id"])[1]
+            if ref is None:
+                not_green.append(f"{p['id']}: no reference to check against")
+                continue
+            pub = R.split_tests(R.tests_of(p), 0.5)[0]
+            st, detail = R.run_tests(wd, ref, pub)
+            if st != "PASS":
+                not_green.append(f"{p['id']}: {st} {detail[:60]}")
+    check(not not_green, f"the reference passes the public half of all {len(PROBLEMS)} problems"
+          + (f" ({len(not_green)} broken: {not_green[:3]})" if not_green else ""))
+
+
 def test_convert():
     print("\nrepair converts a public failure")
     first, repair, fake = run_main({"leaky": [CODES["leaky_wrong"], CODES["leaky_good"]]},
@@ -193,6 +255,7 @@ def test_gives_up_and_regressions_visible():
 
 if __name__ == "__main__":
     assert_split_invariants()
+    test_split_keeps_the_program_runnable()
     test_convert()
     test_no_free_retry_when_public_passes()
     test_feedback_is_public_only()
