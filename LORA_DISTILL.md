@@ -308,17 +308,19 @@ hit this because they ran right after an eval that had just read the same files.
    each reference's AST (30 mutants/problem) and re-runs the problem's own asserts, then
    classifies every survivor as *equivalent* or *genuine* — genuine meaning the mutant was
    shown on a probe input to compute a different answer **and the suite still passed it**.
-   Of the 70 problems that have a reference, **20 accept at least one proven-wrong program;
-   37 such programs pass the suite as a whole.** So a PASS on those items is not evidence of
+   Of the 70 problems that have a reference, **12 accept at least one proven-wrong program;
+   21 such programs pass the suite as a whole** (this read **20 problems / 37 programs**
+   until the same evening — item 8 explains why 8 of those problems were not defects).
+   So a PASS on those items is not evidence of
    correctness. Kill rate alone is the wrong metric (most survivors differ only where the
    spec is silent), which is why the classification, not the percentage, is the gate.
 6. **Sharpening is now layered on** (`coding_eval/tests_extra.py`, applied by
-   `run_eval.tests_of`): 30 asserts over 19 problems, each one derived from a mutant that
-   provably diverged, taking those problems from **36 accepted wrong programs to 0**. Two
-   rules kept it honest. Ordering-only divergences are *dropped* — a tie-break the prompt
+   `run_eval.tests_of`): **25 asserts over 12 problems**, each one derived from a mutant that
+   provably diverged, closing **21 of 21** proven holes outside the held-out set. Three
+   rules keep it honest. Ordering-only divergences are *dropped* — a tie-break the prompt
    never specifies must not be locked in, or the benchmark starts failing correct
-   alternative solutions, which is worse than being soft. And **held-out problems are
-   refused**: the frozen instrument does not move mid-experiment, so `word_break`,
+   alternative solutions, which is worse than being soft. Asserts must sit inside the input domain the prompt declares (item 8). And
+   **held-out problems are refused**: the frozen instrument does not move mid-experiment, so `word_break`,
    `eval_expr`, `canonical_fraction`, `lis_reconstruct`, `combo_sum_once`,
    `kth_largest_stream`, `shortest_cycle_length` stay as they are even though the audit
    found holes in them. Scores are therefore **not comparable across the layer**; every
@@ -331,6 +333,41 @@ hit this because they ran right after an eval that had just read the same files.
    if any one fails; the guard reproduces that exact error. The lesson generalises: any
    `RUNTIME_ERROR`/`SyntaxError` cluster concentrated on the problems you just touched is
    the harness until proven otherwise.
+
+ 8. **An assert may only pin gold inside the domain the prompt declares — and two of my own
+    asserts broke that rule.** The first generation of the layer (30 asserts) cost r3e three
+    sharp passes, and only one of the three was the model's fault:
+
+    | item | what the assert pinned | verdict |
+    |---|---|---|
+    | `max_product_after_cut` | `(1) == 1` | **my bug** — the prompt says `2 <= n`, so the reference's n=1 answer is an accident, not a requirement |
+    | `grid_wall_escape` | `(['', 'y1:', 'x_1'], 8) == -1` | **my bug** — the prompt says a rectangular grid of `.` and `#` |
+    | `smallest_fixed_digit_sum` | `(1, 1) == 1` and `(3, 27) == 108` | **real** — both inputs are in-domain and r3e fails them |
+
+   A probe that violates the prompt's own input contract is not evidence about a *program*:
+   outside the declared domain the reference is free to return anything, so its output there
+   cannot be an oracle. Inventing requirements is the same error as accepting wrong programs,
+   pointed in the other direction. So `author_problems.py` now carries a `DOMAIN` table — 19
+   predicates transcribed line by line from the prompt text — where a probe violating its entry
+   is dropped rather than adjudicated, and a problem with no entry gets **no new gold at all**,
+   because nobody has written down what the function owes. `check_domains()` fails loudly if any
+   entry rejects its own problem's shipped cases; it caught a missing `import string` whose
+   `except Exception` had already turned every `glob_full_match` and `min_ragged_wrap` probe into
+   "out of domain". Caught before it produced a report this time, which is what running the
+   self-check first is for.
+ 9. **Closure is re-checked from stored evidence, not from a terminal.** The audit now stores the
+   mutant source, the diverging probe, the gold and which probe tier found it, and
+   `--closure REPORT` re-runs those proven-wrong programs against the suite as it stands:
+   **21 of 21 closed, 0 open** (the one held-out hole stays open by policy). `--from-report`
+   re-emits the layer from that evidence without re-running the four-minute search, re-checks
+   each assert's own arguments against `DOMAIN`, carries the previous layer forward over the
+   union of report and prior, and refuses any assert that does not actually kill the mutant it
+   claims to. Correcting the probe rule also corrected the headline about the *instrument*:
+   sharpness is **12/70 problems and 21 wrong programs**, not 20/70 and 37, because 8 problems
+   were only "weak" on inputs no prompt claims to cover. The layer was regenerated to 12
+   problems / 25 asserts, so **both arms are being re-baselined on it** (`ctl-sharp3`,
+   `r3e-sharp3`); the sharp pair and the robustness tables above were measured under the
+   30-assert generation and stand as the instrument's history, not as the current reading.
 
 ## Round 3 is published, privately
 
@@ -373,3 +410,15 @@ on exactly one NVMe.
 5. **Re-publish the adapter card with the suite fingerprint.** The hub card says 92/104,
    which was true under the pre-sharpening tests and will not reproduce; the new result JSONs
    carry `sharpening.sha256`, so the next card should quote it.
+6. **Write the missing input domains, and make authoring produce them.** `DOMAIN` covers 19
+   problems; the other 51 audited ones cannot be sharpened at all, because there is no written
+   contract an assert can be checked against. `references.py` has the same shape at 70/104 — the
+   other 34 have never been sharpness-tested in either direction. Concretely: add those 34
+   references, re-audit all 104, and have `--author` carry a `domain` predicate in the candidate
+   JSON so a new problem ships with the contract its asserts will be judged against. Without
+   that, every round-5 problem arrives unsharpenable and its audit `genuine` count is a review
+   flag rather than a specification.
+7. **Standing queue**: best-of-n ranked by the executor; retire the `-r1` adapter; re-run the
+   Qwen control on the engine path so the teacher/student rows are comparable; and the transfer
+   to archpro that is still owed (`scp` to that host drops the connection even though `ssh`
+   works, so `MORNING_REPORT.md`'s `scp coding_eval/*.md archpro:~/` has not landed).
