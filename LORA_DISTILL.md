@@ -449,12 +449,71 @@ hit this because they ran right after an eval that had just read the same files.
      the quote is gone: a veto list is an excuse to skip sharpening unless it is nailed to the text
      that earned it. `min_join_cost`, `glob_full_match` and `min_swaps_to_sorted` also say "any" —
      about inputs, or about which two lengths you happen to pick — and their answers are unique, so
-     they are not in the list. **The right sharpening for those eight is a verifier, not gold**:
+     they are not in the list. **The right sharpening for those eight is a verifier, not gold**, so
      assert that the returned coloring *is* a valid 2-colouring, that the returned trail *does*
-     traverse every edge once. Mutation testing still drives the probe, and no arbitrary answer
-     becomes law. That is the next lever on the instrument, and it is bigger than the one it
-     follows: eight problems where a gold assert is structurally unfair is eight problems where a
-     "PASS" says the answer matched *an* answer, not that it was right.
+     traverse every edge once — built next, and see 13.
+ 13. **Six of those eight problems already knew how to test themselves, and the instrument was not
+     looking.** Their shipped `tests` define a checker and call it: `check(col, n, edges)` in
+     `bipartition_coloring`, `check(order, n, prereqs)` in `course_order`,
+     `check(path, edges)` built on `Counter(zip(path, path[1:]))` in `eulerian_trail`,
+     `valid_euler_walk(walk, n, edges)` in `directed_euler_walk`, `is_sub(s, t)` in `lcs_string`,
+     `check(res, w, v, cap, best)` in `knapsack_reconstruct`. `CHECKERS` in `author_problems.py`
+     names the helpers that exist rather than inventing new ones — the same discipline as `DOMAIN`,
+     where the contract is transcribed from the problem and never authored from the reference — and
+     `check_checkers()` stops if a helper or a prompt quote has moved, because an unverified
+     "verifier" table is a laundering route for exactly the unfair assert item 12 exists to block.
+     Three findings came out of wiring it:
+
+     - **The audit was probing only the easy half of a checker-shaped problem.** `cases_from()`
+       harvested probes from lines beginning with `assert`, but a checker call has no `assert` in
+       front of it (`check(bipartition(4, e1), 4, e1)`) and a graph written once as
+       `e1 = [[0, 1], [1, 2]]` is invisible to a literal-only reader. `eulerian_trail` yielded
+       three probes and **all three were impossible-graph cases** — the half where the prompt pins
+       the answer to `[]` — so its sharpness had never been tested on the half that has to find a
+       trail. Now the whole block is walked, module-level literal assignments resolve in source
+       order, and calls inside `try:` are excluded because their contract is "this raises", not an
+       output: 570 shipped cases, up from 526. The same split had already hit `check_domains()`
+       seven times in one sitting; a name-keyed or line-keyed reader keeps losing the same half.
+     - **Four problems had never been measured at all.** `anagrams`, `deduplicate_stable`,
+       `normalize_identifier` and `retry_decorator` generate **zero mutants** under operator-swap
+       mutation: a body of dict comprehensions and string joins contains no comparison, no
+       arithmetic and no number, so there is nothing to perturb, and they had been reported as
+       sharp through three audits. A statement-deletion operator ("forget the dedupe line, forget
+       the sort") now reaches them, and `--suite-audit` prints `untested_no_mutants` separately
+       from `tested` — the lesson generalises to *any* metric whose denominator is computed rather
+       than counted, and "audited" is not the same word as "measured".
+     - **Half of an ambiguous problem is still pinnable.** The prompts pin their *no-solution*
+       answer uniquely — "If it is not bipartite (including any self-loop) return None", "Return []
+       if no such trail exists", "If there is none, return ''" — so `is None` / `== []` is fair on
+       that half and `== [0, 1, 0]` is not. `verify_kind()` makes that split explicit, and
+       `anagrams` opts out of equality altogether in favour of comparing canonical forms
+       (`sorted(sorted(w) for w in groups)`), which is the one thing "any order" makes well defined.
+       The optimum of `knapsack_reconstruct` is unique even though the witness is not, so `best`
+       is fair to pin through the problem's own `check(...)`.
+     - **A sliced-out checker is blind.** `--check-refs` now demands that each reference satisfy its
+       own problem's notion of a legal answer on every case that problem ships, in the exact form
+       the emitter would write. It caught a bug on its first run: slicing `eulerian_trail`'s
+       checker out of its tests without `from collections import Counter` gave `RUNTIME_ERROR
+       NameError` against a reference that passes its own suite — the signature of a verification
+       that fails for a reason unrelated to the answer. The prelude now carries the tests' own
+       imports.
+
+     The reclassification this produces — divergences that the problem's own checker accepts are
+     **correct alternative answers**, not holes — is reported as `alt` per problem and never counted
+     as suite weakness. `[[ALT-NUMBERS]]`
+
+ 14. **The zero-training lever had a broken feedback channel, found before it ran.** The repair
+     experiment (`repair_eval.py`: run the answer, show the model what failed, ask again) splits each
+     problem's asserts once into a public half for feedback and a private half for scoring. It sliced
+     statements with `ast.get_source_segment()`, which reports a `FunctionDef` from its `def` line
+     because `decorator_list` is a separate field — so **every decorator in a test block vanished
+     from both halves**. `retry_decorator`'s public half called the unwrapped `flaky()` and reported
+     `RUNTIME_ERROR ValueError nope` to the model as though *its* code had failed a check, while the
+     private half demanded two calls from a function that could no longer be retried. Both halves
+     compile, so the old self-test saw nothing: a check that only parses cannot find a bug that only
+     runs. The rule now enforced at startup — before a single request is sent — is that **the
+     reference must pass the public half of every problem on its own terms** (2.3 s for all 104),
+     with un-pre-flightable problems listed rather than counted as checked.
 
 ## Round 3 is published, privately
 
