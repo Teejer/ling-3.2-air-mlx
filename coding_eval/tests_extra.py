@@ -43,6 +43,8 @@ EXTRA = {
     'glob_full_match': (
         "assert glob_full_match('adceb', 'a*b') == True\n"
         "assert glob_full_match('abc', '') == False\n"
+        "assert glob_full_match('adceb', 'a*b') is True\n"
+        "assert glob_full_match('abc', '') is False\n"
     ),
     'grid_wall_escape': (
         "assert grid_wall_escape(['.', '.'], 3) == 1\n"

@@ -572,9 +572,15 @@ def mutate_verdict(c, args, tests=None):
 
 
 def assert_for(fname, proposal):
-    """A proposed extra assert for one proven-divergent mutant, or None if unreadable."""
+    """A proposed extra assert for one proven-divergent mutant, or None if unreadable.
+
+    A bool is pinned with `is`, not `==`: the prompts that return a bool say so, and
+    `f(x) == True` lets a function that returns 1, or a match object, or a nonempty string pass
+    a test whose whole point is that the answer is a boolean. The problems' own asserts use `is`.
+    """
     argvals, gold_repr = proposal["args"], proposal["gold"]
-    stmt = f"assert {fname}({', '.join(repr(x) for x in argvals)}) == {gold_repr}"
+    rhs = f"is {gold_repr}" if gold_repr.strip() in ("True", "False") else f"== {gold_repr}"
+    stmt = f"assert {fname}({', '.join(repr(x) for x in argvals)}) {rhs}"
     if len(stmt) > 150:
         return None
     try:
@@ -684,8 +690,7 @@ def suite_audit(args):
     # references.source_of slices definitions out of a snapshot taken at import: inspect.getsource
     # re-reads the file, so editing references.py mid-audit shifts every later function and 38 of
     # them "fail their own tests" at once. That is one concurrent edit wearing 38 defects.
-    imports = "\n".join(l for l in Path(__file__).with_name("references.py").read_text()
-                          .splitlines() if re.match(r"(import |from )", l))
+    imports = "\n".join(l for l in R._SNAPSHOT.splitlines() if re.match(r"(import |from )", l))
     todo = []
     classes, missing = [], []
     for p in pool:
@@ -836,8 +841,7 @@ def emit_extra(proposals, args, prior=None, evidence=None):
     import references as R
     from problems import HOLDOUT_IDS
     by = {p["id"]: p for p in PROBLEMS}
-    imports = "\n".join(l for l in Path(__file__).with_name("references.py").read_text()
-                        .splitlines() if re.match(r"(import |from )", l))
+    imports = "\n".join(l for l in R._SNAPSHOT.splitlines() if re.match(r"(import |from )", l))
     extra, kept, refused = {}, 0, []
     carry = {}
     # union, not just the report's keys: a problem the mutation search happened to find nothing
@@ -849,7 +853,7 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             if stmts or (prior or {}).get(pid):
                 refused.append((pid, "held out — the frozen set is not sharpened"))
             continue
-        if pid not in by or not callable(getattr(R, pid, None)):
+        if pid not in by or R.resolve(pid, by[pid]["prompt"])[1] is None:
             if stmts or (prior or {}).get(pid):
                 refused.append((pid, "no reference to check gold against"))
             continue
