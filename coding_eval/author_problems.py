@@ -94,7 +94,18 @@ def mutant_spots(src):
     except SyntaxError:
         return []
     spots = []
-    for i, n in enumerate(ast.walk(ast.parse(src))):
+    # A reference is EXECUTED as header imports plus the definition, and that header comes from
+    # references.py rather than from the problem. Deleting `import re` perturbs the harness's
+    # assembly, not the code a candidate is asked to write, so import statements are not part of
+    # the mutation space. They were also manufacturing holes: a mutant that dies in the case runner
+    # used to be read as "disagrees with the reference at probe 0", and probe 0 is one of the
+    # problem's OWN shipped cases — so the audit proposed an assert the problem already ships and
+    # tallied a suite hole that does not exist (grid_wall_escape, 2026-11-28).
+    tree = ast.parse(src)
+    _scaffold = {id(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))}
+    for i, n in enumerate(ast.walk(tree)):
+        if id(n) in _scaffold:
+            continue
         if type(n) in CMP:
             spots += [(i, "op", o) for o in CMP[type(n)]]
         elif type(n) in BIN:
@@ -387,8 +398,19 @@ print(repr(out))
 '''
 
 
+NO_EVIDENCE = ("timeout", "crash", "mismatch", "unparsable")
+
+
 def run_cases(wd, src, fname, cases):
     """Evaluate one candidate implementation over `cases`, returning a comparable list.
+
+    When the runner dies the result is a ONE-element list whose status is in `NO_EVIDENCE`, and
+    `len(result) != len(cases)` is the caller's signal that nothing was measured. Callers must
+    honour it: this runner has TIGHTER rlimits than the eval harness (5 s CPU and 1 GiB here,
+    against the eval's 8 s and 2 GiB), so a candidate can die here and pass the real suite — and a
+    death used to be read as a per-case answer for case 0, which is always one of the problem's own
+    cases. That turned "we failed to measure" into "the suite has a hole", complete with a proposed
+    assert the problem already ships.
 
     Cases travel as a Python module rather than JSON: a tuple argument has to stay a
     tuple and True has to stay True, or the gold value we print in a generated assert
@@ -1098,6 +1120,13 @@ def check_references():
                 # the reference and the prompt disagree and no assert from either is trustworthy.
                 for a in cases_from(prob["tests"], name):
                     g = run_cases(wd, src, name, [a])[0]
+                    if g[0] in NO_EVIDENCE:
+                        # a failed measurement, not a passing one: this loop exists to prove the
+                        # reference satisfies the problem's own checker, and "the runner died" proves
+                        # nothing. Skipping it is how a pre-flight turns into a formality.
+                        broken.append(f"{prob['id']}: verifier pre-flight could not run "
+                                      f"{repr(a)[:40]}: {g[0]}")
+                        continue
                     if g[0] != "ok":
                         continue
                     vs = verify_stmt(prob["id"], name, a, g[1])
@@ -1187,11 +1216,21 @@ def mutate_verdict(c, args, tests=None):
         probes.append(a)
         tiers.append(tier)
         declared.append(domain_status(pid, a) is True)
-    killed = genuine = undeclared = equiv = silent = alt = tried = 0
+    killed = genuine = undeclared = equiv = silent = alt = tried = unverifiable = 0
     spots = len(mutant_spots(c["ref"]))
     proposals = []
     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
         gold = run_cases(wd, c["ref"], fname, probes) if probes else []
+        if probes and (len(gold) != len(probes) or any(g[0] in NO_EVIDENCE for g in gold)):
+            # The REFERENCE itself could not be walked case by case, so there is no gold to compare
+            # anything against. This must stop the problem rather than continue: `zip(probes, gold)`
+            # would yield nothing, every mutant would be tallied "equiv" (no divergence found), and
+            # the problem would be reported SHARP on zero evidence. A missing denominator may never
+            # arrive dressed as a pass — that is the same failure as the id-keyed reference lookup,
+            # which quietly removed 18 problems from the audit while the report kept its shape.
+            return dict(untestable=f"reference case-run gave no per-case answers: {gold[:1]}",
+                        mutant_spots=spots, nprobes=len(probes), ncases=len(base),
+                        proposals=[])
         good = [(i, p, g) for i, (p, g) in enumerate(zip(probes, gold))
                 if g[0] == "ok" and g[1] != "unstable"]
         for label, msrc in mutants(c["ref"], args.mutants, args.seed):
@@ -1200,6 +1239,14 @@ def mutate_verdict(c, args, tests=None):
                 killed += 1
                 continue
             res = run_cases(wd, msrc, fname, probes) if probes else []
+            if probes and (len(res) != len(probes) or any(r[0] in NO_EVIDENCE for r in res)):
+                # Ran it, learned nothing: the case runner died (usually the 5 s CPU limit or the
+                # 1 GiB address-space cap, sometimes a mutant that recurses for ever). The mutant
+                # DID pass the suite's own asserts, so it is not a kill; and we have no input where
+                # it demonstrably answers differently, so it is not a hole either. Neither tally may
+                # claim it, and the count is reported rather than dropped.
+                unverifiable += 1
+                continue
             hit, silent_only = None, False
             for i, argvals, gold in good:
                 if i >= len(res) or res[i] == gold:
@@ -1232,7 +1279,7 @@ def mutate_verdict(c, args, tests=None):
     return dict(killed=killed, genuine=genuine, genuine_undeclared=undeclared, equiv=equiv,
                 silent=silent, alt=alt, mutants=tried, mutant_spots=spots,
                 exhaustive=(tried >= spots), nprobes=len(probes), ncases=len(base),
-                proposals=proposals)
+                proposals=proposals, unverifiable=unverifiable)
 
 
 def assert_for(fname, proposal):
@@ -1333,12 +1380,19 @@ def audit_one(c, pool, args):
     if st != "PASS":
         return [f"ref fails its own tests: {st} {detail[:80]}"], stats
     v = mutate_verdict(c, args)
+    if v.get("untestable"):
+        # Third state, deliberately not "sharp": the reference could not be evaluated case by case,
+        # so no mutant was ever compared to anything. Counting it as sharp is how a suite gets to
+        # report a clean bill of health on a problem nobody measured.
+        return [f"UNTESTABLE REFERENCE: {v['untestable']}"], dict(
+            stats, untestable=v["untestable"], untestable_note=v["untestable"])
     tot = v["killed"] + v["genuine"] + v["equiv"]
     stats.update(killed=v["killed"], genuine=v["genuine"], equiv=v["equiv"],
                  silent=v["silent"], alt=v["alt"], mutants=v["mutants"],
                  mutant_spots=v["mutant_spots"], exhaustive=v["exhaustive"],
                  nprobes=v["nprobes"], ncases=v["ncases"],
                  genuine_undeclared=v["genuine_undeclared"],
+                 unverifiable=v["unverifiable"],
                  kill=v["killed"] / tot if tot else 0.0)
     stats["_proposals"] = v["proposals"]      # raw objects; never JSON-serialised
     if v["genuine"] > args.max_genuine:
@@ -1395,8 +1449,11 @@ def suite_audit(args):
             print(f"  UNTESTED {p['id']:36s} the reference has no mutation target: no operator, "
                   f"no number, nothing to delete — nothing was measured here")
         if "killed" not in st:
-            print(f"  DEAD {p['id']:36s} reference does not satisfy its own tests: "
-                  f"{'; '.join(reasons)[:60]}")
+            if st.get("untestable"):
+                print(f"  UNTESTABLE {p['id']:36s} no mutant was measured: {st['untestable'][:64]}")
+            else:
+                print(f"  DEAD {p['id']:36s} reference does not satisfy its own tests: "
+                      f"{'; '.join(reasons)[:60]}")
             continue
         flag = "WEAK" if any(r.startswith("WEAK") for r in reasons) else (
             "note" if reasons else "ok  ")
@@ -1406,12 +1463,18 @@ def suite_audit(args):
               + ("" if st["exhaustive"]
                  else f"[SAMPLED {st['mutants']}/{st['mutant_spots']} mutants] ")
               + (f"legal-alternatives={st['alt']:>2} " if p["id"] in CHECKERS else "")
+              + (f"unverifiable={st['unverifiable']:>2} " if st.get("unverifiable") else "")
               + f"probes={st['nprobes']:>3} -> "
               + ("no gold assert exists: the prompt accepts any valid answer"
                  if p["id"] in ANY_GOLD and p["id"] not in CHECKERS
                  else f"{len(proposals[p['id']])} sharpenable"))
     sharp = [r for r in rows if "killed" in r[1]]
-    dead = [r[0] for r in rows if "killed" not in r[1]]
+    # Two ways to have no verdict, and they must not share a bucket: a reference that fails its own
+    # tests (DEAD: the problem is broken), and a reference that could not be walked case by case
+    # (UNTESTABLE: the instrument failed). Lumping the second into `dead` hides it under a message
+    # about the problem, and letting it fall through into `sharp` reports it as measured.
+    dead = [r[0] for r in rows if "killed" not in r[1] and not r[1].get("untestable")]
+    untestable = [r[0] for r in rows if r[1].get("untestable")]
     untested = [r[0] for r in sharp if r[1]["mutant_spots"] == 0]
     tested = [r for r in sharp if r[1]["mutant_spots"] > 0]
     sampled = [r[0] for r in tested if not r[1]["exhaustive"]]
@@ -1441,6 +1504,17 @@ def suite_audit(args):
               "reference and still satisfies the problem's own checker is not a hole")
     if dead:
         print(f"{len(dead)} references do not satisfy their own tests: {dead}")
+    unverified_total = sum(r[1].get("unverifiable", 0) for r in sharp)
+    if unverified_total:
+        print(f"{unverified_total} mutants were run and produced NO EVIDENCE (the case runner died: "
+              f"5 s CPU or 1 GiB). They are counted neither as killed nor as holes; before this was "
+              f"tallied, a runner death was read as a divergence at the first probe, which is one of "
+              f"the problem's own cases — that is how fake holes were authored: "
+              f"{', '.join(sorted(r[0] for r in sharp if r[1].get('unverifiable')))})")
+    if untestable:
+        print(f"\n{len(untestable)} problems could NOT be audited at all (the reference itself gave "
+              f"no per-case answers) and are reported as NEITHER sharp nor weak: "
+              f"{', '.join(untestable)}")
     out = Path(args.out or "suite-sharpness.json")
     out.write_text(json.dumps(dict(
         args=dict(mutants=args.mutants, probes=args.probes, fuzz=args.fuzz,
@@ -1449,6 +1523,11 @@ def suite_audit(args):
         # "audited" is not the same as "measured": a reference with no mutation target contributes
         # no evidence, and treating it as a pass is how four problems sat untested for three audits
         untested_no_mutants=untested, tested=[r[0] for r in tested],
+        # not sharp, not weak: the reference gave no per-case answers, so no mutant was compared
+        untestable_references=untestable,
+        # mutants that ran and told us nothing (the case runner died). Never in a numerator, never
+        # in a denominator that claims a verdict
+        unverifiable_mutants=unverified_total,
         # whether every mutant of every reference was run. When this is false the report is a sample
         # and the word for it is "sample", printed as well as stored
         exhaustive=all(s["exhaustive"] for _r, s, _c in sharp),
@@ -1464,7 +1543,8 @@ def suite_audit(args):
                              genuine_in_domain=s["genuine"] - s["genuine_undeclared"],
                              equiv=s["equiv"], silent=s["silent"], alt=s["alt"],
                              mutants=s["mutants"], mutant_spots=s["mutant_spots"],
-                             exhaustive=s["exhaustive"], verifier=i in CHECKERS)
+                             exhaustive=s["exhaustive"], verifier=i in CHECKERS,
+                             unverifiable=s.get("unverifiable", 0))
                              for i, s, _ in sharp},
         # divergences that the problem's own checker accepted: correct alternative answers the
         # equality-based audit used to count as holes. Reported, never counted as weakness.
