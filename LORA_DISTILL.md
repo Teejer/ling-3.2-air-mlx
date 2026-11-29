@@ -308,15 +308,17 @@ hit this because they ran right after an eval that had just read the same files.
    each reference's AST (30 mutants/problem) and re-runs the problem's own asserts, then
    classifies every survivor as *equivalent* or *genuine* — genuine meaning the mutant was
    shown on a probe input to compute a different answer **and the suite still passed it**.
-   Of the 70 problems that have a reference, **12 accept at least one proven-wrong program;
-   21 such programs pass the suite as a whole** (this read **20 problems / 37 programs**
-   until the same evening — item 8 explains why 8 of those problems were not defects).
+   Of the 101 problems the audit can now reach, **26 accept at least one proven-wrong program;
+   49 such programs pass the suite as a whole** — but only **23, over 11 problems, diverge on
+   inputs their own prompt declares**, and only those may become asserts (item 8). It has read
+   **70 problems / 12 weak / 21 programs**, and before that **20 problems / 37 programs**: item 8
+   explains why 8 of those problems were not defects, item 10 why 31 more were never looked at.
    So a PASS on those items is not evidence of
    correctness. Kill rate alone is the wrong metric (most survivors differ only where the
    spec is silent), which is why the classification, not the percentage, is the gate.
 6. **Sharpening is now layered on** (`coding_eval/tests_extra.py`, applied by
-   `run_eval.tests_of`): **25 asserts over 12 problems**, each one derived from a mutant that
-   provably diverged, closing **21 of 21** proven holes outside the held-out set. Three
+   `run_eval.tests_of`): **27 asserts over 12 problems**, each one derived from a mutant that
+   provably diverged, closing **21 of 21** holes on declared inputs outside the held-out set. Three
    rules keep it honest. Ordering-only divergences are *dropped* — a tie-break the prompt
    never specifies must not be locked in, or the benchmark starts failing correct
    alternative solutions, which is worse than being soft. Asserts must sit inside the input domain the prompt declares (item 8). And
@@ -358,7 +360,9 @@ hit this because they ran right after an eval that had just read the same files.
  9. **Closure is re-checked from stored evidence, not from a terminal.** The audit now stores the
    mutant source, the diverging probe, the gold and which probe tier found it, and
    `--closure REPORT` re-runs those proven-wrong programs against the suite as it stands:
-   **21 of 21 closed, 0 open** (the one held-out hole stays open by policy). `--from-report`
+   **21 of 21 declared holes closed**, and **17 still open, every one of them a problem with no
+   `DOMAIN` entry** — so what the instrument cannot do is printed next to what it did, instead of
+   being a quiet gap. `--from-report`
    re-emits the layer from that evidence without re-running the four-minute search, re-checks
    each assert's own arguments against `DOMAIN`, carries the previous layer forward over the
    union of report and prior, and refuses any assert that does not actually kill the mutant it
@@ -368,6 +372,69 @@ hit this because they ran right after an eval that had just read the same files.
    problems / 25 asserts, so **both arms are being re-baselined on it** (`ctl-sharp3`,
    `r3e-sharp3`); the sharp pair and the robustness tables above were measured under the
    30-assert generation and stand as the instrument's history, not as the current reading.
+
+ 10. **A reference looked up by problem id hid a third of the suite, silently.** Three places did
+     `getattr(references, problem_id)`, but a reference is named after the symbol its *prompt*
+     asks for, and those differ far more often than I had assumed: `roman` → `roman_to_int`,
+     `histogram` → `largest_rectangle`, `longest_consec` → `longest_consecutive`,
+     `min_window` → `min_window_len`, `egyptian_greedy` → `egyptian`, `lcs_string` → `lcs`,
+     `tsp_exact_bitmask` → `tsp_length`, `matrix_chain_multiplication` → `matrix_chain`. Nothing
+     failed. The skip happened while the audit built its own work list, so the skipped problems
+     left the **denominator** and the report said "70/104 have a reference" while 88 did. The cost
+     is the part worth reading twice: **five of the twelve held-out problems** — `histogram`,
+     `min_window`, `egyptian_greedy`, `parse_kv_escaped`, `running_median`, the frozen instrument
+     that decides whether training helped — had working references and had **never once been
+     sharpness-tested**. `validate_problems.py` could not see it because it execs the whole file
+     into one namespace, where the naming does not matter; the audit was the only consumer with a
+     name-keyed lookup, and it was also the only one whose silence looked like coverage.
+     `references.resolve(pid, prompt)` is now the single lookup (alias, id, the class the prompt
+     names, the function the prompt names, and only symbols this module defines) and
+     `check_aliases()` exits if an alias goes stale, so the table cannot rot into the next silent
+     skip. It still says what it cannot do: `lru`, `min_stack` and `running_median` are
+     **class-shaped** — a median estimator is a sequence of method calls, not `f(*args)` — so the
+     probe model here cannot exercise them, and one of those three is inside the frozen set.
+     The same softness was in the emitter: it wrote `assert f(x) == True`, which a function
+     returning `1` survives. Prompts that return a bool say so, so bools are pinned with `is`.
+ 11. **Two pieces of plumbing that produce confident nonsense, and a freeze.**
+     - `inspect.getsource` re-reads the file from disk and slices at line numbers recorded at
+       import, so appending to `references.py` **while an audit runs** shifts every definition
+       after the append point. One run reported "38 references do not satisfy their own tests":
+       38 defects that were one concurrent edit. `references.source_of()` now slices out of a
+       snapshot taken at import. Anything that reads mutable state twice must read it once.
+     - The 15 references written for problems that genuinely had none (`top_k_words`,
+       `is_balanced`, `rle_encode`/`rle_decode`, `flatten`, `closest_pair`, `roman_to_int`, `LRU`,
+       `parse_csv`, `search_rotated`, `rotate`, `longest_palindrome`, `retry`, `group_anagrams`,
+       `MinStack`, `snake_to_camel`/`camel_to_snake`) pass every assert their problem ships, and
+       that is all they claim. They exist so the audit can reach those problems at all; a
+       divergence found against them is evidence about the **prompt**, which is why the `DOMAIN`
+       predicates are transcribed from prompt text and never from `references.py`.
+     - **Sharpening is batched, not streamed.** A layer change invalidates both arms per item, so
+       every regeneration costs two re-baselines. From here: collect `DOMAIN` entries and new
+       problems, cut **one** suite version per round, re-baseline once. The fingerprints so far, in
+       order: the 30-assert generation, `cc0c478129d0` (25 asserts), `a2b9c4267029` (27).
+ 12. **The domain rule asked about inputs and had nothing to say about answers that are not
+     unique.** Widening `DOMAIN` from 19 predicates to 36 (each clause transcribed from a prompt
+     and quoted in the table, `--check-domains` verifying all 36 against their own problems'
+     shipped asserts) made the next gap visible: for eight problems the prose says out loud that
+     several outputs are valid — `bipartition_coloring` "any valid coloring is accepted",
+     `lcs_string` and `eulerian_trail` and `knapsack_reconstruct` "ANY one is accepted",
+     `course_order` "return ANY valid study order", `anagrams` "groups may be in any order",
+     `palindrome_sub` "returning **any** longest contiguous palindromic substring",
+     `directed_euler_walk` "Return any list of vertices". An assert pinning the reference's pick
+     there fails a correct program that chose differently, which is the same arbitrariness as the
+     ordering-only mutants the audit already drops — except the ordering check cannot see it,
+     because `bipartition(2, [])` answering `[1, 1]` instead of `[0, 0]` is not a permutation of
+     anything. So `ANY_GOLD` is a second veto in `gold_policy()`, applied in the audit and again
+     in the emitter, and every entry quotes its prompt with `check_any_gold()` refusing to run when
+     the quote is gone: a veto list is an excuse to skip sharpening unless it is nailed to the text
+     that earned it. `min_join_cost`, `glob_full_match` and `min_swaps_to_sorted` also say "any" —
+     about inputs, or about which two lengths you happen to pick — and their answers are unique, so
+     they are not in the list. **The right sharpening for those eight is a verifier, not gold**:
+     assert that the returned coloring *is* a valid 2-colouring, that the returned trail *does*
+     traverse every edge once. Mutation testing still drives the probe, and no arbitrary answer
+     becomes law. That is the next lever on the instrument, and it is bigger than the one it
+     follows: eight problems where a gold assert is structurally unfair is eight problems where a
+     "PASS" says the answer matched *an* answer, not that it was right.
 
 ## Round 3 is published, privately
 
