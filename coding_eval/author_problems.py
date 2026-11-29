@@ -89,6 +89,21 @@ def mutants(src, cap, seed=0):
             spots += [(i, "int", n.value + 1), (i, "int", n.value - 1)]
         elif isinstance(n, ast.Constant) and isinstance(n.value, bool):
             spots.append((i, "boolconst", not n.value))
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) <= 3:
+            spots += [(i, "str", n.value + "x"),
+                      (i, "str", n.value.replace(" ", "_") or "_")]
+        # statement deletion, the generic operator: a reference written in dict comprehensions and
+        # string joins has no comparison, no arithmetic and no number in it, so the operator swaps
+        # above find nothing at all and the problem is reported as sharp when it was never tested
+        # (that is how anagrams, deduplicate_stable, normalize_identifier and retry_decorator got
+        # through three audits). Dropping one statement out of a real body is the mutation that
+        # reaches them: forget the dedupe line, forget the sort, forget the recursive call.
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.If, ast.For, ast.While,
+                          ast.Try, ast.With)):
+            for field in ("body", "orelse"):
+                body = getattr(n, field, None)
+                if isinstance(body, list) and len(body) >= 2:
+                    spots += [(i, "delstmt", (field, j)) for j in range(len(body))]
     random.Random(seed).shuffle(spots)
     for idx, kind, repl in spots[:cap]:
         t2 = ast.parse(src)
@@ -96,6 +111,9 @@ def mutants(src, cap, seed=0):
         try:
             if kind in ("op", "bool"):
                 node.op = repl()
+            elif kind == "delstmt":
+                field, j = repl
+                del getattr(node, field)[j]
             else:
                 node.value = repl
             out = ast.unparse(ast.fix_missing_locations(t2))
@@ -119,9 +137,69 @@ def func_name(c):
     return m.group(1) if m else c["id"]
 
 
+def _guarded_nodes(tree):
+    """ids of every node inside a `try:` body or `finally:` body.
+
+    Those calls assert nothing about a return value: the problem's promise there is that it RAISES
+    (`Raise ValueError when capacity < 0`), which is why they are excluded from harvested cases and
+    from DOMAIN checks — a domain predicate that excludes the raise inputs is correct, not blind.
+    """
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Try):
+            for body in (n.body, n.finalbody or []):
+                for sub in body:
+                    out.update(id(k) for k in ast.walk(sub))
+    return out
+
+
 def cases_from(tests, fname):
-    """Argument tuples the problem already exercises, harvested from its own asserts."""
+    """Argument tuples the problem already exercises, harvested from its own test block.
+
+    Every top-level statement is scanned, not just the lines that start with `assert`. A
+    checker-shaped problem calls its verifier directly — `check(bipartition(4, e1), 4, e1)` — with
+    no assert on that line, and a graph written once as `e1 = [[0, 1], [1, 2]]` and passed by name
+    is invisible to a literal-only reader. Both were missed: `eulerian_trail` harvested three
+    cases, ALL of them impossible-graph cases, so the audit probed only the half of a trail problem
+    where the answer is pinned to [] and never touched the half that has to find a trail. Names are
+    resolved from module-level literal assignments, in source order, so a rebound name is not
+    reused. If the block does not parse as a whole (a teacher candidate cut off mid-truncation),
+    fall back to the line-by-line scan.
+    """
     out = []
+    try:
+        tree = ast.parse(tests)
+    except SyntaxError:
+        tree = None
+    if tree is not None:
+        env = {}                                  # name -> literal, for `e1 = [[0, 1], ...]`
+        for stmt in tree.body:                    # in order, so a rebound name is not reused
+            if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
+                    and isinstance(stmt.targets[0], ast.Name)):
+                try:
+                    env[stmt.targets[0].id] = ast.literal_eval(stmt.value)
+                except Exception:
+                    env.pop(stmt.targets[0].id, None)
+            guarded = _guarded_nodes(stmt)
+            for node in ast.walk(stmt):
+                if id(node) in guarded:
+                    continue  # inside a try: the contract is "this raises", not an output
+                if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                        and node.func.id == fname and not node.keywords):
+                    continue
+                vals = []
+                for arg in node.args:
+                    if isinstance(arg, ast.Name) and arg.id in env:
+                        vals.append(env[arg.id])
+                        continue
+                    try:
+                        vals.append(ast.literal_eval(arg))
+                    except Exception:
+                        vals = None
+                        break
+                if vals and tuple(vals) not in out:
+                    out.append(tuple(vals))
+        return out
     for line in asserts(tests):
         try:
             tree = ast.parse(line.strip())
@@ -354,6 +432,26 @@ def _intgrid(m, values=None, max_side=30):
     return all(_isint(v) and (values is None or v in values) for r in m for v in r)
 
 
+def _edge_list(xs, maxn=400, homogeneous=False):
+    """A list of [u, v] pairs, the shape every graph prompt in the suite uses.
+
+    `homogeneous` asks that both endpoints of an edge be the same kind (ints or strings), which is
+    what `eulerian_trail` describes ("nodes are hashable, e.g. ints or strings"); a graph mixing 1
+    and "1" is a different graph in Python and no prompt says what it means.
+    """
+    if not isinstance(xs, list) or len(xs) > maxn:
+        return False
+    for e in xs:
+        if not (isinstance(e, (list, tuple)) and len(e) == 2):
+            return False
+        if homogeneous:
+            if not (all(_isint(v) for v in e) or all(isinstance(v, str) for v in e)):
+                return False
+        elif not all(_isint(v) or isinstance(v, str) for v in e):
+            return False
+    return True
+
+
 def _pairs(xs, maxn=1000, dur_positive=False):
     return (isinstance(xs, list) and len(xs) <= maxn
             and all(isinstance(t, tuple) and len(t) == 2 and all(_isint(v) for v in t)
@@ -525,6 +623,30 @@ DOMAIN = {
     # return "" for "")" — ANY, so this entry only bounds the probe, never the answer
     "palindrome_sub": lambda a: (len(a) == 1 and isinstance(a[0], str) and len(a[0]) <= 100
                                  and a[0].isascii()),
+    # prompt: "a directed multigraph given as a list of [u, v] edges (nodes are hashable, e.g.
+    # ints or strings; self-loops and parallel edges are allowed)" — one graph, one kind of node
+    "eulerian_trail": lambda a: len(a) == 1 and _edge_list(a[0], maxn=40, homogeneous=True),
+    # prompt: "Inputs are guaranteed valid: 0<=n<=1000, at most 1000 edges, and every endpoint is
+    # in range" — the one prompt that writes its own bounds down, so they are copied verbatim
+    "directed_euler_walk": lambda a: (len(a) == 2 and _isint(a[0]) and 0 <= a[0] <= 1000
+                                      and _edge_list(a[1], maxn=1000)
+                                      and all(0 <= v < a[0] for e in a[1] for v in e)),
+    # prompt: "item i has weight weights[i] and value values[i] (non-negative ints) ... Raise
+    # ValueError if len(weights) != len(values), capacity < 0, or any weight or value is negative"
+    # — the raise cases are out, a raise cannot be pinned with ==
+    "knapsack_reconstruct": lambda a: (len(a) == 3 and _ilist(a[0], lo=0, maxlen=40)
+                                       and _ilist(a[1], lo=0, maxlen=40)
+                                       and len(a[0]) == len(a[1])
+                                       and _isint(a[2]) and a[2] >= 0),
+    # prompt: "prereqs is a list of [course, prerequisite] pairs; return ANY valid study order as
+    # a list of all n courses, or [] if impossible" — a pair naming course n is not a course
+    "course_order": lambda a: (len(a) == 2 and _isint(a[0]) and 0 <= a[0] <= 60
+                               and _edge_list(a[1], maxn=200)
+                               and all(0 <= v < a[0] for e in a[1] for v in e)),
+    # prompt: "group_anagrams(words) returning groups (lists) of anagrams" — words and nothing
+    # else; nothing in the prose excludes non-ascii, so there is no ascii clause here
+    "anagrams": lambda a: (len(a) == 1 and isinstance(a[0], list) and len(a[0]) <= 200
+                           and all(isinstance(w, str) and len(w) <= 30 for w in a[0])),
 }
 
 
@@ -569,23 +691,286 @@ def check_any_gold():
     return len(ANY_GOLD)
 
 
-def gold_policy(pid, stmt):
-    """(may_sharpen, why_not) for a candidate assert. None means "nothing to complain about".
+def gold_policy(pid, stmt, shape=None):
+    """(may_sharpen, why_not) for a candidate assert. `shape` is "gold" or "verifier".
 
     Two independent reasons a probe cannot become law: the input is outside the prompt's declared
     domain, or the prompt does not single this answer out. The first is the reference being
     unconstrained, the second is the reference being one of many — the same conclusion, for
-    different reasons, and both reported rather than swallowed.
+    different reasons, and both reported rather than swallowed. The second one has an escape
+    hatch: a VERIFYING assert ("what you returned IS a valid 2-colouring of this graph") is not
+    an arbitrary answer, so ANY_GOLD does not apply to it.
     """
-    if pid in ANY_GOLD:
+    if pid in ANY_GOLD and shape not in ("pin", "verifier"):
         return False, (f"the prompt accepts any valid answer ({ANY_GOLD[pid]!r}), so this gold "
-                       f"is one legal output among several")
+                       f"is one legal output among several — it needs a verifier assert, or an "
+                       f"output the prompt pins (the no-solution answer)")
     verdict = assert_domain_verdict(pid, stmt)
     if verdict is False:
         return False, "its arguments are outside the domain the prompt declares"
     if verdict is None:
         return False, "no DOMAIN entry, so no probe here has a stated input contract"
     return True, None
+
+
+# ------------------------------------------------------------------ verifier-shaped asserts
+# "Any valid X is accepted" does not mean the problem is unspecifiable, it means EQUALITY against
+# one reference is the wrong test. Six of the eight ANY_GOLD problems already know this: their own
+# shipped tests define a checker (`check(col, n, edges)`, `valid_euler_walk(walk, n, edges)`) and
+# call it on the answer instead of comparing to a canned one. So the table below does not invent
+# checkers, it names the ones the prompts' tests already have and reuses them on new probes — the
+# same discipline as DOMAIN, where the contract is transcribed from the problem rather than
+# invented from the reference.
+#
+#   helper     the FunctionDef in THIS problem's tests that decides legality. check_checkers()
+#              parses the tests and stops if the name is gone.
+#   own_src    a checker we ship ourselves, for the one problem whose tests have none.
+#   canonical  legality is decided by putting both answers in one canonical form (anagrams), so
+#              no helper function is involved and none is claimed.
+#   pin        (quote from the prompt, predicate on the reference's output): the prompt pins this
+#              output uniquely even though other outputs of the same problem are not unique — the
+#              "no solution" answer. "If it is not bipartite return None" is a promise; which
+#              colouring you return is not. So the impossible half of an ambiguous problem is
+#              sharpenable with ordinary equality, and only that half.
+#   stmt       renders one probe as an assert: `call` is the candidate call as source, `a` the
+#              argument tuple, `g` the reference's output as source.
+
+def _lit(src):
+    try:
+        return ast.literal_eval(src)
+    except (ValueError, SyntaxError):
+        return None
+
+
+_LX_PAL_OK = (
+    "def _lx_pal_ok(r, s, n):\n"
+    "    return isinstance(r, str) and len(r) == n and r in s and r == r[::-1]\n"
+)
+
+
+def _v_lcs(call, a, g):
+    """The LENGTH of a longest common subsequence is unique; the subsequence is not."""
+    r = _lit(g)
+    if not isinstance(r, str):
+        return None
+    return (f"assert ((_lx := {call}) is not None and len(_lx) == {len(r)} "
+            f"and is_sub(_lx, {a[0]!r}) and is_sub(_lx, {a[1]!r}))")
+
+
+def _v_palindrome(call, a, g):
+    r = _lit(g)
+    if not isinstance(r, str):
+        return None
+    return f"assert _lx_pal_ok({call}, {a[0]!r}, {len(r)})"
+
+
+def _v_anagrams(call, a, g):
+    """Two correct groupings have the same canonical form, so canonicalise instead of pinning.
+
+    Sorting the words inside each group and the groups against each other leaves exactly one
+    spelling of the partition, which is what "groups may be in any order" promises is well
+    defined. This is not equality with the reference's arbitrary choice; it is equality of the
+    equivalence classes.
+    """
+    r = _lit(g)
+    if not isinstance(r, list):
+        return None
+    try:
+        canon = sorted(sorted(w) for w in r)
+    except TypeError:
+        return None
+    return f"assert sorted(sorted(w) for w in {call}) == {canon!r}"
+
+
+def _v_knapsack(call, a, g):
+    """The OPTIMUM is unique even though the witness is not, so `best` is fair to pin."""
+    r = _lit(g)
+    if not (isinstance(r, tuple) and len(r) == 2):
+        return None
+    return f"check({call}, {a[0]!r}, {a[1]!r}, {a[2]!r}, {r[0]!r})"
+
+
+CHECKERS = {
+    "bipartition_coloring": dict(
+        helper="check",                                        # check(col, n, edges)
+        pin=("If it is not bipartite (including any self-loop) return None.",
+             lambda g: g.strip() == "None"),
+        stmt=lambda call, a, g: f"check({call}, {a[0]!r}, {a[1]!r})",
+    ),
+    "course_order": dict(
+        helper="check",                                        # check(order, n, pairs)
+        pin=("or [] if impossible", lambda g: g.strip() == "[]"),
+        stmt=lambda call, a, g: f"check({call}, {a[0]!r}, {a[1]!r})",
+    ),
+    "eulerian_trail": dict(
+        helper="check",                                        # check(path, edges)
+        pin=("Return [] if no such trail exists", lambda g: g.strip() == "[]"),
+        stmt=lambda call, a, g: f"check({call}, {a[0]!r})",
+    ),
+    "directed_euler_walk": dict(
+        helper="valid_euler_walk",                             # returns a bool
+        pin=("or None if impossible", lambda g: g.strip() == "None"),
+        stmt=lambda call, a, g: f"assert valid_euler_walk({call}, {a[0]!r}, {a[1]!r})",
+    ),
+    "knapsack_reconstruct": dict(helper="check", pin=None, stmt=_v_knapsack),
+    "lcs_string": dict(
+        helper="is_sub",
+        pin=("If there is none, return ''.", lambda g: g.strip() in ("''", '""')),
+        stmt=_v_lcs,
+    ),
+    "anagrams": dict(canonical=True,
+                     pin=("groups may be in any order, as may words within a group",
+                          lambda g: False), stmt=_v_anagrams),
+    "palindrome_sub": dict(own_src=_LX_PAL_OK,
+                           pin=('return "" for ""', lambda g: g.strip() in ("''", '""')),
+                           stmt=_v_palindrome),
+}
+
+
+def helper_src(tests, name):
+    """The source of one FunctionDef from a tests block, or None."""
+    try:
+        tree = ast.parse(tests)
+    except SyntaxError:
+        return None
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef) and n.name == name:
+            seg = ast.get_source_segment(tests, n)
+            if seg:
+                return seg
+    return None
+
+
+def checker_prelude(pid, tests):
+    """Whatever has to be defined before a verifier assert for `pid` can run.
+
+    Including the tests' own import lines: `eulerian_trail`'s checker is two lines that use
+    `Counter`, and slicing the FunctionDef out without `from collections import Counter` produced
+    `RUNTIME_ERROR NameError` against a reference that passes its own suite. The import is already
+    in `prob["tests"]`, which the harness execs before the layer runs, so this adds nothing the
+    scored run was not already importing — it just stops a sliced-out checker from being blind.
+    """
+    ent = CHECKERS.get(pid)
+    if not ent:
+        return ""
+    parts = [l for l in tests.splitlines() if re.match(r"(import |from )", l)]
+    if ent.get("own_src"):
+        parts.append(ent["own_src"])
+    if ent.get("helper"):
+        src = helper_src(tests, ent["helper"])
+        if src is None:
+            raise SystemExit(f"{pid}: CHECKERS names helper {ent['helper']!r} but its tests do "
+                             f"not define it — the checker moved and the table did not")
+        parts.append(src)
+    return ("\n".join(p.rstrip() for p in parts) + "\n") if parts else ""
+
+
+def layer_prelude(pid, prob):
+    """The prelude an emitted layer needs: only a checker the problem does not ship itself.
+
+    A helper that is already in `prob["tests"]` is in scope when run_eval execs the layer, because
+    `tests_of` appends to that same block, so re-emitting it would only add a second definition of
+    it to every scored run.
+    """
+    ent = CHECKERS.get(pid)
+    if not ent or not ent.get("own_src"):
+        return ""
+    return ent["own_src"]
+
+
+def verify_kind(pid, gold):
+    """"pin" when the prompt makes THIS output the only one, "verifier" when legality is checked.
+
+    The distinction decides whether an assert may enter the layer for a problem whose prose accepts
+    several answers: "if it is not bipartite return None" is a promise, so `is None` is fair, while
+    `== [0, 1, 0]` on the same problem would be an arbitrary colouring wearing a gold label.
+    """
+    ent = CHECKERS.get(pid)
+    if ent is None or gold is None:
+        return None
+    pin = ent.get("pin")
+    return "pin" if (pin and pin[1](gold)) else "verifier"
+
+
+def verify_stmt(pid, fname, argvals, gold):
+    """One probe as a verifying assert, or None when this probe has no verifier form.
+
+    Either the prompt pins the output (the no-solution answer) and equality is fair, or the
+    problem's own checker decides legality. Both are statements ANY correct program passes, which
+    is the whole difference from gold.
+    """
+    ent = CHECKERS.get(pid)
+    if ent is None or gold is None:
+        return None
+    call = f"{fname}({', '.join(repr(x) for x in argvals)})"
+    pin = ent.get("pin")
+    if pin and pin[1](gold):
+        rhs = "is None" if gold.strip() == "None" else f"== {gold.strip()}"
+        stmt = f"assert {call} {rhs}"
+    else:
+        stmt = ent["stmt"](call, argvals, gold)
+    if not stmt or len(stmt) > 220:
+        return None
+    try:
+        ast.parse(stmt)
+    except SyntaxError:
+        return None
+    return stmt
+
+
+def verify_run(pid, tests, fname, argvals, gold, src):
+    """(satisfies, statement): does the code in `src` answer this probe legally?
+
+    True  -> a LEGAL alternative answer, so a suite that accepts it is not soft here
+    False -> it violates what the prompt's own checker demands: a real hole
+    None  -> no verifier form for this probe, fall back to diverging-from-the-reference
+    """
+    stmt = verify_stmt(pid, fname, argvals, gold)
+    if stmt is None:
+        return None, None
+    with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+        st, _ = run_tests(wd, src, checker_prelude(pid, tests) + stmt + "\n")
+    return st == "PASS", stmt
+
+
+def verdict_shape(pid, gold):
+    """"gold" | "pin" | "verifier" — how a statement about this output may be written."""
+    kind = verify_kind(pid, gold)
+    return "gold" if kind is None else ("gold" if kind == "pin" else "verifier")
+
+
+def check_checkers(verbose=True):
+    """Every CHECKERS entry must be honest about the problem it claims to verify.
+
+    The helper has to exist in that problem's tests, the pin quote has to still be in its prompt,
+    and the prompt has to still be one of the ANY_GOLD ones — otherwise the table is a way to
+    launder an unfair assert into a "verifier".
+    """
+    bad = []
+    for pid, ent in sorted(CHECKERS.items()):
+        prob = next((p for p in PROBLEMS if p["id"] == pid), None)
+        if prob is None:
+            bad.append(f"{pid}: no such problem")
+            continue
+        if pid not in ANY_GOLD:
+            bad.append(f"{pid}: has a verifier but its prompt does not say several answers are "
+                       f"valid — verifier asserts are for ambiguous outputs only")
+            continue
+        if ent.get("helper") and helper_src(prob["tests"], ent["helper"]) is None:
+            bad.append(f"{pid}: tests no longer define {ent['helper']!r}")
+        if not (ent.get("helper") or ent.get("own_src") or ent.get("canonical")):
+            bad.append(f"{pid}: no helper, no own_src and no canonical form, so nothing here "
+                       f"verifies an answer")
+        if ent.get("pin"):
+            quote = " ".join(ent["pin"][0].split())
+            if quote not in " ".join(prob["prompt"].split()):
+                bad.append(f"{pid}: pin {ent['pin'][0]!r} is not in the prompt")
+    if bad:
+        raise SystemExit("CHECKERS is stale, refusing to audit:\n  " + "\n  ".join(bad))
+    if verbose:
+        print(f"{len(CHECKERS)} problems verify an answer instead of pinning one "
+              f"({', '.join(sorted(CHECKERS))})")
+    return len(CHECKERS)
 
 def domain_status(pid, argvals):
     """True / False / None: inside the declared domain, outside it, or nobody declared one.
@@ -668,6 +1053,23 @@ def check_references():
             st, detail = run_tests(wd, src, tests_of(prob))
             if st != "PASS":
                 broken.append(f"{prob['id']} ({name}): {st} {detail[:80]}")
+                continue
+            if prob["id"] in CHECKERS:
+                # the reference has to satisfy its own problem's notion of a legal answer, on every
+                # case that problem ships, in the exact form this file would emit. If it does not,
+                # the reference and the prompt disagree and no assert from either is trustworthy.
+                for a in cases_from(prob["tests"], name):
+                    g = run_cases(wd, src, name, [a])[0]
+                    if g[0] != "ok":
+                        continue
+                    vs = verify_stmt(prob["id"], name, a, g[1])
+                    if vs is None:
+                        broken.append(f"{prob['id']}: no verifier form for {repr(a)[:40]}")
+                        continue
+                    vst, vdet = run_tests(wd, src,
+                                          checker_prelude(prob["id"], prob["tests"]) + vs + "\n")
+                    if vst != "PASS":
+                        broken.append(f"{prob['id']} violates its own verifier {vs[:50]}: {vdet[:70]}")
     if missing or broken:
         raise SystemExit("references cannot answer for their own problems, refusing to audit:\n  "
                          + "\n  ".join([f"{m}: no reference under any name" for m in missing] + broken)
@@ -747,13 +1149,14 @@ def mutate_verdict(c, args, tests=None):
         probes.append(a)
         tiers.append(tier)
         declared.append(domain_status(pid, a) is True)
-    killed = genuine = undeclared = equiv = silent = 0
+    killed = genuine = undeclared = equiv = silent = alt = tried = 0
     proposals = []
     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
         gold = run_cases(wd, c["ref"], fname, probes) if probes else []
         good = [(i, p, g) for i, (p, g) in enumerate(zip(probes, gold))
                 if g[0] == "ok" and g[1] != "unstable"]
         for label, msrc in mutants(c["ref"], args.mutants, args.seed):
+            tried += 1
             if run_tests(wd, msrc, tests)[0] != "PASS":
                 killed += 1
                 continue
@@ -771,16 +1174,25 @@ def mutate_verdict(c, args, tests=None):
                 equiv += 1
                 if silent_only:
                     silent += 1
-            else:
-                genuine += 1
-                if not declared[hit[0]]:
-                    undeclared += 1
-                # the evidence, not just the tally: probe, the reference's answer, the mutant's
-                # answer, and the mutant source, so a reader can re-run the claim years later
-                proposals.append(dict(label=label, tier=tiers[hit[0]], declared=declared[hit[0]],
-                                      args=hit[1], gold=hit[2][1], mutant=msrc))
+                continue
+            # The suite ACCEPTED this mutant and it computes something else — but on a problem
+            # whose prose says "any valid answer is accepted", "something else" is only a defect
+            # if it is not a valid answer. Ask the problem's own checker instead of the reference.
+            satisfies, vstmt = verify_run(pid, tests, fname, hit[1], hit[2][1], msrc)
+            if satisfies:
+                alt += 1
+                continue
+            genuine += 1
+            if not declared[hit[0]]:
+                undeclared += 1
+            # the evidence, not just the tally: probe, the reference's answer, the mutant's
+            # answer, and the mutant source, so a reader can re-run the claim years later
+            proposals.append(dict(label=label, tier=tiers[hit[0]], declared=declared[hit[0]],
+                                  args=hit[1], gold=hit[2][1], mutant=msrc, stmt=vstmt,
+                                  shape=verdict_shape(pid, hit[2][1])))
     return dict(killed=killed, genuine=genuine, genuine_undeclared=undeclared, equiv=equiv,
-                silent=silent, nprobes=len(probes), ncases=len(base), proposals=proposals)
+                silent=silent, alt=alt, mutants=tried, nprobes=len(probes), ncases=len(base),
+                proposals=proposals)
 
 
 def assert_for(fname, proposal):
@@ -883,13 +1295,15 @@ def audit_one(c, pool, args):
     v = mutate_verdict(c, args)
     tot = v["killed"] + v["genuine"] + v["equiv"]
     stats.update(killed=v["killed"], genuine=v["genuine"], equiv=v["equiv"],
-                 silent=v["silent"], nprobes=v["nprobes"], ncases=v["ncases"],
+                 silent=v["silent"], alt=v["alt"], mutants=v["mutants"],
+                 nprobes=v["nprobes"], ncases=v["ncases"],
                  genuine_undeclared=v["genuine_undeclared"],
                  kill=v["killed"] / tot if tot else 0.0)
     stats["_proposals"] = v["proposals"]      # raw objects; never JSON-serialised
     if v["genuine"] > args.max_genuine:
-        reasons.append(f"WEAK TESTS: {v['genuine']} proven-divergent wrong programs pass it "
-                       f"(killed {v['killed']}, equivalent {v['equiv']})")
+        reasons.append(f"WEAK TESTS: {v['genuine']} proven-wrong programs pass it "
+                       f"(killed {v['killed']}, legal alternatives {v['alt']}, "
+                       f"equivalent {v['equiv']})")
     return reasons, stats
 
 
@@ -899,7 +1313,10 @@ def suite_audit(args):
     pool, rows, proposals, evidence = PROBLEMS, [], {}, {}
     todo = []
     classes, missing = [], []
+    wanted = {i.strip() for i in args.only.split(",")} if args.only else None
     for p in pool:
+        if wanted and p["id"] not in wanted:
+            continue
         name, obj = R.resolve(p["id"], p["prompt"])
         if obj is None:
             missing.append(p["id"])
@@ -915,19 +1332,27 @@ def suite_audit(args):
         reasons, st = audit_one(c, pool, args)
         seen_s, decl_s, ev = [], [], []
         for x in st.get("_proposals", []):
-            s = assert_for(func_name(c), x)
+            # the audit already rendered the statement that separates this mutant, and on a
+            # verifier-shaped problem that statement is a legality check, not an equality: asking
+            # assert_for() to rebuild it here would silently turn `check(f(x), n, e)` into
+            # `assert f(x) == [[0, 1]]`, i.e. launder an unfair assert out of a fair one.
+            s = x.get("stmt") or assert_for(func_name(c), x)
             if not s or s in seen_s:
                 continue
             seen_s.append(s)
             if x["declared"]:
                 decl_s.append(s)
             ev.append(dict(assert_stmt=s, tier=x["tier"], declared=x["declared"],
+                           shape=x.get("shape", "gold"),
                            args=repr(x["args"]), gold=x["gold"], mutant=x["mutant"]))
-        if p["id"] in ANY_GOLD:
-            decl_s = []                      # the answer is not unique, whatever the mutant says
+        if p["id"] in ANY_GOLD and p["id"] not in CHECKERS:
+            decl_s = []                      # the answer is not unique and nothing checks it
         proposals[p["id"]] = decl_s          # only in-domain, declared gold may be sharpened
         evidence[p["id"]] = ev
         rows.append((p["id"], st, bool(reasons)))
+        if "killed" in st and st["mutants"] == 0:
+            print(f"  UNTESTED {p['id']:36s} the reference has no mutation target: no operator, "
+                  f"no number, nothing to delete — nothing was measured here")
         if "killed" not in st:
             print(f"  DEAD {p['id']:36s} reference does not satisfy its own tests: "
                   f"{'; '.join(reasons)[:60]}")
@@ -937,20 +1362,34 @@ def suite_audit(args):
         print(f"  {flag} {p['id']:36s} asserts={st['asserts']:>2} killed={st['killed']:>2} "
               f"genuine={st['genuine']:>2}({st['genuine'] - st['genuine_undeclared']} in-domain) "
               f"equiv={st['equiv']:>2} order-only={st['silent']:>2} "
-              f"probes={st['nprobes']:>3} -> "
+              + (f"legal-alternatives={st['alt']:>2} " if p["id"] in CHECKERS else "")
+              + f"probes={st['nprobes']:>3} -> "
               + ("no gold assert exists: the prompt accepts any valid answer"
-                 if p["id"] in ANY_GOLD else f"{len(proposals[p['id']])} sharpenable"))
+                 if p["id"] in ANY_GOLD and p["id"] not in CHECKERS
+                 else f"{len(proposals[p['id']])} sharpenable"))
     sharp = [r for r in rows if "killed" in r[1]]
     dead = [r[0] for r in rows if "killed" not in r[1]]
+    untested = [r[0] for r in sharp if r[1]["mutants"] == 0]
+    tested = [r for r in sharp if r[1]["mutants"] > 0]
     weak = [r for r in sharp if r[1]["genuine"] > args.max_genuine]
     proven = [r for r in sharp if r[1]["genuine"] - r[1]["genuine_undeclared"] > args.max_genuine]
-    print(f"\n{len(weak)}/{len(sharp)} audited problems ACCEPT proven-wrong programs")
+    if untested:
+        print(f"\n{len(untested)} audited problems generated NO mutant and are therefore NOT "
+              f"measured, not sharp: {', '.join(untested)}")
+    print(f"\n{len(weak)}/{len(tested)} TESTED problems ACCEPT proven-wrong programs")
     print(f"{sum(r[1]['genuine'] for r in sharp)} proven-divergent wrong programs "
           f"pass the suite as a whole")
     print(f"  of those, {sum(r[1]['genuine'] - r[1]['genuine_undeclared'] for r in sharp)} "
           f"diverge on inputs the prompt actually declares, over {len(proven)} problems;")
     print(f"  the rest diverge only where no domain is written down in DOMAIN, so the "
           f"reference's answer there is not a spec — they stay unsharpened")
+    alt_tot = sum(r[1]["alt"] for r in sharp)
+    if alt_tot:
+        print(f"{alt_tot} further divergences were reclassified as LEGAL ALTERNATIVE answers, over "
+              f"{len([r for r in sharp if r[1]['alt']])} problems with a verifier "
+              f"({', '.join(sorted(r[0] for r in sharp if r[1]['alt']))}):")
+        print("  the prompt accepts several outputs there, so a program that differs from the "
+              "reference and still satisfies the problem's own checker is not a hole")
     if dead:
         print(f"{len(dead)} references do not satisfy their own tests: {dead}")
     out = Path(args.out or "suite-sharpness.json")
@@ -958,6 +1397,9 @@ def suite_audit(args):
         args=dict(mutants=args.mutants, probes=args.probes, fuzz=args.fuzz,
                   max_genuine=args.max_genuine, seed=args.seed),
         audited=[r[0] for r in sharp], weak=[r[0] for r in weak], dead_references=dead,
+        # "audited" is not the same as "measured": a reference with no mutation target contributes
+        # no evidence, and treating it as a pass is how four problems sat untested for three audits
+        untested_no_mutants=untested, tested=[r[0] for r in tested],
         proven_weak=[r[0] for r in proven],
         # NOTE `weak` counts every divergence, including on inputs with no declared domain,
         # because that is what the authoring gate has always used: a freshly authored problem
@@ -966,7 +1408,12 @@ def suite_audit(args):
         # frozen suite; `weak` stays the conservative flag for review.
         per_problem={i: dict(asserts=s["asserts"], killed=s["killed"], genuine=s["genuine"],
                              genuine_in_domain=s["genuine"] - s["genuine_undeclared"],
-                             equiv=s["equiv"], silent=s["silent"]) for i, s, _ in sharp},
+                             equiv=s["equiv"], silent=s["silent"], alt=s["alt"],
+                             mutants=s["mutants"], verifier=i in CHECKERS)
+                             for i, s, _ in sharp},
+        # divergences that the problem's own checker accepted: correct alternative answers the
+        # equality-based audit used to count as holes. Reported, never counted as weakness.
+        legal_alternatives={i: s["alt"] for i, s, _ in sharp if s["alt"]},
         proposed_asserts=proposals, evidence=evidence), indent=1))
     print(f"report -> {out}")
     print("proposed asserts are DERIVED FROM THE REFERENCE: before adding one, check the "
@@ -1062,7 +1509,7 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             if stmts or (prior or {}).get(pid):
                 refused.append((pid, "no reference to check gold against"))
             continue
-        if pid in ANY_GOLD:
+        if pid in ANY_GOLD and pid not in CHECKERS:
             n = len(stmts) + len((prior or {}).get(pid, []))
             if n:
                 refused.append((pid, f"{n} asserts refused: the prompt says {ANY_GOLD[pid]!r}, so "
@@ -1075,8 +1522,14 @@ def emit_extra(proposals, args, prior=None, evidence=None):
                                      f"has a stated input contract"))
             continue
         prob = by[pid]
-        have = {a.strip() for a in asserts(prob["tests"])}
+        # every line the problem already ships, not only its `assert` lines: a verifier-shaped
+        # problem ships `check(bipartition(4, e1), 4, e1)` with no assert in front of it, and a
+        # proposal that repeats one of those is a no-op wearing a "closed a hole" label.
+        have = {ln.strip() for ln in prob["tests"].splitlines() if ln.strip()}
         ref_name, src = reference_source(pid)
+        prelude = layer_prelude(pid, prob)      # a checker the problem does not ship itself
+        shape_of = {e.get("assert_stmt", "").strip(): e.get("shape", "gold")
+                    for e in (evidence or {}).get(pid, [])}
         # an evidence row claims two things: this program is wrong, and this assert separates it.
         # An assert that no longer separates is not evidence-backed, whatever else it pins, so
         # the claim is re-checked here rather than trusted from the report.
@@ -1086,7 +1539,8 @@ def emit_extra(proposals, args, prior=None, evidence=None):
                 av = ast.literal_eval(e["args"])
             except (ValueError, SyntaxError):
                 continue
-            stmt = assert_for(func_name(prob), dict(args=av, gold=e["gold"]))
+            stmt = e.get("assert_stmt") or assert_for(func_name(prob),
+                                                      dict(args=av, gold=e["gold"]))
             if stmt:
                 must_kill[stmt.strip()] = e["mutant"]
         want = list(stmts) + list((prior or {}).get(pid, []))
@@ -1096,11 +1550,12 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             if not s or s in have or s in seen:
                 continue
             seen.add(s)
-            ok, why = gold_policy(pid, s)
+            ok, why = gold_policy(pid, s, shape_of.get(s, "gold"))
             if not ok:
                 refused.append((pid, f"{s[:44]} -> {why}"))
                 continue
-            enlarged = prob["tests"].rstrip() + "\n" + "\n".join(good) + "\n" + s + "\n"
+            enlarged = (prob["tests"].rstrip() + "\n" + prelude + "\n".join(good) + "\n" + s
+                        + "\n")
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
                 st, _ = run_tests(wd, src, enlarged)
             if st == "PASS":
@@ -1119,7 +1574,7 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             else:
                 refused.append((pid, f"{s[:44]} -> {st}"))
         if good:
-            extra[pid] = "\n".join(good) + "\n"
+            extra[pid] = prelude + "\n".join(good) + "\n"
     body = (
         '"""Extra asserts that close holes the sharpness audit found '
         f'({time.strftime("%Y-%m-%d")}).\n\n'
@@ -1329,6 +1784,9 @@ def main():
     ap.add_argument("--fuzz", type=int, default=60, help="type-directed random inputs")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--purpose", default="holdout", choices=["holdout", "train"])
+    ap.add_argument("--only", default=None, metavar="id,id",
+                    help="restrict --suite-audit to these ids (for iterating on one class of "
+                         "problem); the full audit is the only number that is a measurement")
     ap.add_argument("--allow-known-ids", action="store_true",
                     help="audit problems already in the suite (self-audit mode)")
     args = ap.parse_args()
@@ -1372,6 +1830,7 @@ def main():
         print(f"{check_domains()} DOMAIN entries agree with their own problems' shipped cases")
         print(f"{check_any_gold()} problems are quoted as accepting any valid answer, so no gold "
               f"assert may be written for them")
+        check_checkers()
         return
 
     if args.check_refs:
@@ -1382,6 +1841,7 @@ def main():
         args.allow_known_ids = True          # auditing the suite against itself
         check_domains()                      # a validator that rejects its own suite is a bug
         check_any_gold()                     # and a prompt that accepts any answer gets no gold
+        check_checkers()                     # ...except where its own tests say how to check
         check_references()                   # and every reference answers under the name used here
         suite_audit(args)
         return

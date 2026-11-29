@@ -1,0 +1,146 @@
+{
+ "args": {
+  "mutants": 40,
+  "probes": 40,
+  "fuzz": 60,
+  "max_genuine": 0,
+  "seed": 0
+ },
+ "audited": [
+  "palindrome_sub",
+  "anagrams",
+  "course_order",
+  "lcs_string",
+  "bipartition_coloring",
+  "knapsack_reconstruct",
+  "eulerian_trail",
+  "directed_euler_walk"
+ ],
+ "weak": [
+  "lcs_string"
+ ],
+ "dead_references": [],
+ "proven_weak": [
+  "lcs_string"
+ ],
+ "per_problem": {
+  "palindrome_sub": {
+   "asserts": 5,
+   "killed": 11,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 13,
+   "silent": 0,
+   "alt": 2,
+   "verifier": true
+  },
+  "anagrams": {
+   "asserts": 2,
+   "killed": 0,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 0,
+   "silent": 0,
+   "alt": 0,
+   "verifier": true
+  },
+  "course_order": {
+   "asserts": 4,
+   "killed": 10,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 6,
+   "silent": 0,
+   "alt": 0,
+   "verifier": true
+  },
+  "lcs_string": {
+   "asserts": 6,
+   "killed": 18,
+   "genuine": 1,
+   "genuine_in_domain": 1,
+   "equiv": 19,
+   "silent": 0,
+   "alt": 2,
+   "verifier": true
+  },
+  "bipartition_coloring": {
+   "asserts": 7,
+   "killed": 9,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 5,
+   "silent": 0,
+   "alt": 1,
+   "verifier": true
+  },
+  "knapsack_reconstruct": {
+   "asserts": 8,
+   "killed": 19,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 21,
+   "silent": 0,
+   "alt": 0,
+   "verifier": true
+  },
+  "eulerian_trail": {
+   "asserts": 5,
+   "killed": 15,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 11,
+   "silent": 0,
+   "alt": 4,
+   "verifier": true
+  },
+  "directed_euler_walk": {
+   "asserts": 7,
+   "killed": 23,
+   "genuine": 0,
+   "genuine_in_domain": 0,
+   "equiv": 14,
+   "silent": 0,
+   "alt": 0,
+   "verifier": true
+  }
+ },
+ "legal_alternatives": {
+  "palindrome_sub": 2,
+  "lcs_string": 2,
+  "bipartition_coloring": 1,
+  "eulerian_trail": 4
+ },
+ "proposed_asserts": {
+  "palindrome_sub": [],
+  "anagrams": [],
+  "course_order": [],
+  "lcs_string": [
+   "assert ((_lx := lcs('ABCBDAB', 'BDCABA BDCABA')) is not None and len(_lx) == 6 and is_sub(_lx, 'ABCBDAB') and is_sub(_lx, 'BDCABA BDCABA'))"
+  ],
+  "bipartition_coloring": [],
+  "knapsack_reconstruct": [],
+  "eulerian_trail": [],
+  "directed_euler_walk": []
+ },
+ "evidence": {
+  "palindrome_sub": [],
+  "anagrams": [],
+  "course_order": [],
+  "lcs_string": [
+   {
+    "assert_stmt": "assert ((_lx := lcs('ABCBDAB', 'BDCABA BDCABA')) is not None and len(_lx) == 6 and is_sub(_lx, 'ABCBDAB') and is_sub(_lx, 'BDCABA BDCABA'))",
+    "tier": "perturbed",
+    "declared": true,
+    "shape": "verifier",
+    "args": "('ABCBDAB', 'BDCABA BDCABA')",
+    "gold": "'BCBDAB'",
+    "mutant": "import ast\nimport re\nfrom collections import OrderedDict\nfrom pathlib import Path\n\ndef lcs(a, b):\n    n, m = (len(a), len(b))\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            if a[i] == b[j]:\n                dp[i][j] = dp[i + 0][j + 1] + 1\n            else:\n                dp[i][j] = max(dp[i + 1][j], dp[i][j + 1])\n    i = j = 0\n    out = []\n    while i < n and j < m:\n        if a[i] == b[j]:\n            out.append(a[i])\n            i += 1\n            j += 1\n        elif dp[i + 1][j] >= dp[i][j + 1]:\n            i += 1\n        else:\n            j += 1\n    return ''.join(out)"
+   }
+  ],
+  "bipartition_coloring": [],
+  "knapsack_reconstruct": [],
+  "eulerian_trail": [],
+  "directed_euler_walk": []
+ }
+}

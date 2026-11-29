@@ -1,0 +1,1056 @@
+{
+  "model": "Ling-3.2-air-MLX-mixed-4-8bit-r3e",
+  "base_url": "http://127.0.0.1:11250",
+  "temperature": 0.0,
+  "max_tokens": 1400,
+  "extra": {},
+  "passed": 91,
+  "total": 104,
+  "sharpening": {
+    "problems": 12,
+    "asserts": 25,
+    "sha256": "cc0c478129d0"
+  },
+  "results": [
+    {
+      "id": "merge_intervals",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "top_k_words",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 78,
+      "seconds": 1.1,
+      "detail": ""
+    },
+    {
+      "id": "balanced",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 87,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "rle",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 203,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "flatten",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "closest_sum_pair",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 114,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "roman",
+      "rep": 0,
+      "tier": 1,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 128,
+      "seconds": 1.8,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert roman_to_int(\"III\") == 3\\nassert roman_to_int(\"LVIII\") == 58\\nassert roman_to_int(\"MCMXCIV\") == 1994\\nassert roman_to_int(\"XL\") == 40\\nassert roman_to_int(\"MMXXVI\") == 2026\\n', ns)\n  File \"<string>\", line 4, in <module>\nAssertionError\n--code-head--\ndef roman_to_int(s):\n    values = {'I': 1, 'V': 5, 'X': 0, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    prev = 0\n    for ch in s:\n        val = values[ch]\n        if prev < val:\n            total += val - 2 * prev\n        else:\n            total += val\n        prev = val\n    return total"
+    },
+    {
+      "id": "lru",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 139,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "csv_line",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 217,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "rotated_search",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 180,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "rotate_matrix",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 28,
+      "seconds": 0.5,
+      "detail": ""
+    },
+    {
+      "id": "palindrome_sub",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 207,
+      "seconds": 3.5,
+      "detail": ""
+    },
+    {
+      "id": "retry_decorator",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 84,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "anagrams",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "min_stack",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 202,
+      "seconds": 4.2,
+      "detail": ""
+    },
+    {
+      "id": "case_convert",
+      "rep": 0,
+      "tier": 1,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 117,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "next_perm",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 136,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "word_break",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 104,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "edit_distance",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 152,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "histogram",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 185,
+      "seconds": 4.5,
+      "detail": ""
+    },
+    {
+      "id": "course_order",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 206,
+      "seconds": 3.6,
+      "detail": ""
+    },
+    {
+      "id": "running_median",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 259,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "coin_change",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 173,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "balanced_code",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 209,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "eval_expr",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 328,
+      "seconds": 4.0,
+      "detail": ""
+    },
+    {
+      "id": "longest_consec",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 119,
+      "seconds": 1.6,
+      "detail": ""
+    },
+    {
+      "id": "parse_duration",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 125,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "restore_ips",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 249,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "spiral_order",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 213,
+      "seconds": 2.6,
+      "detail": ""
+    },
+    {
+      "id": "min_window",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 209,
+      "seconds": 3.7,
+      "detail": ""
+    },
+    {
+      "id": "interval_overlap_count",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 181,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "canonical_fraction",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 104,
+      "seconds": 1.4,
+      "detail": ""
+    },
+    {
+      "id": "deduplicate_stable",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 56,
+      "seconds": 0.9,
+      "detail": ""
+    },
+    {
+      "id": "lis_reconstruct",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 448,
+      "seconds": 5.4,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert lis_reconstruct([3, 1, 2, 5, 4]) == [1, 2, 4]\\nassert lis_reconstruct([]) == []\\nassert lis_reconstruct([4, 3, 2, 1]) == [1]\\nassert lis_reconstruct([1, 2, 2, 3]) == [1, 2, 3]\\nassert lis_reconstruct([2, 1, 3]) == [1, 3]\\nassert lis_reconstruct([3, 1, 2, 4, 0, 5]) == [1, 2, 4, 5]\\n', ns)\n  File \"<string>\", line 2, in <module>\nAssertionError\n--code-head--\ndef lis_reconstruct(nums):\n    n = len(nums)\n    if n == 0:\n        return []\n    dp = [1] * n\n    prev = [-1] * n\n    for i in range(n):\n        for j in range(i):\n            if nums[j] < nums[i] and dp[j] + 1 > dp[i]:\n                dp[i] = dp[j] + 1\n                prev[i] = j\n    max_len = max(dp)\n    # Find the lexicographically smallest value sequence among all LIS.\n    # Greedy: at each s"
+    },
+    {
+      "id": "longest_k_distinct",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "egyptian_greedy",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 169,
+      "seconds": 2.2,
+      "detail": ""
+    },
+    {
+      "id": "combo_sum_once",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 142,
+      "seconds": 1.9,
+      "detail": ""
+    },
+    {
+      "id": "set_zeroes",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 135,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "kth_largest_stream",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 123,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "lcs_string",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 321,
+      "seconds": 3.9,
+      "detail": ""
+    },
+    {
+      "id": "assign_rooms",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 224,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "bipartition_coloring",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 190,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "decode_escaped_fields",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 149,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "shortest_cycle_length",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 302,
+      "seconds": 3.7,
+      "detail": ""
+    },
+    {
+      "id": "parse_kv_escaped",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 232,
+      "seconds": 3.0,
+      "detail": "ASSERT_FAIL\n    exec(\"\\nBS = chr(92)\\ndef raises(f, *a):\\n    try:\\n        f(*a)\\n    except ValueError:\\n        return True\\n    return False\\nassert parse_kv('a=1;b=2') == {'a': '1', 'b': '2'}\\nassert parse_kv('a=x' + BS + ';y;b=p' + BS + '=q=r') == {'a': 'x;y', 'b': 'p=q=r'}\\nassert parse_kv('') == {}\\nassert parse_kv(';;a;;') == {'a': ''}\\nassert parse_kv('k=1;k=2') == {'k': '2'}\\nassert par\n--code-head--\ndef parse_kv(s):\n    result = {}\n    key = []\n    value = []\n    in_key = True\n    i = 0\n    n = len(s)\n    while i < n:\n        c = s[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing backslash\")\n            key.append(s[i + 1]) if in_key else value.append(s[i + 1])\n            i += 2\n        elif c == '=' and in_key:\n            in_key = False\n       "
+    },
+    {
+      "id": "longest_bounded_window",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 255,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "matrix_diagonal_sums",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 96,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "normalize_identifier",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 141,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "streaming_kth_largest",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 126,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "fraction_add",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 152,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "stable_frequency_sort",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 83,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "merge_sorted_streams",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 61,
+      "seconds": 0.9,
+      "detail": ""
+    },
+    {
+      "id": "weighted_interval_schedule",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 500,
+      "seconds": 6.2,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef check_schedule(intervals, indices):\\n    assert indices == sorted(indices, key=lambda i: (intervals[i][0], intervals[i][1], i))\\n    total = sum(intervals[i][2] for i in indices)\\n    for p in range(len(indices)):\\n        for q in range(p + 1, len(indices)):\\n            a, b = intervals[indices[p]], intervals[indices[q]]\\n            assert a[1] <= b[0] or b[1] <= a[0\n--code-head--\ndef weighted_interval_schedule(intervals):\n    n = len(intervals)\n    if n == 0:\n        return []\n\n    # Sort by (start, end, original index)\n    order = sorted(range(n), key=lambda i: (intervals[i][0], intervals[i][1], i))\n    starts = [intervals[i][0] for i in order]\n    ends = [intervals[i][1] for i in order]\n    weights = [intervals[i][2] for i in order]\n\n    # p[j] = largest index k < j such"
+    },
+    {
+      "id": "shortest_path_with_count",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 224,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "normalize_path",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 82,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "longest_unique_window",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 130,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "count_coprime_inclusion_exclusion",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 257,
+      "seconds": 3.3,
+      "detail": ""
+    },
+    {
+      "id": "min_eating_speed",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 110,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "tsp_exact_bitmask",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 236,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "predict_the_winner",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 179,
+      "seconds": 2.3,
+      "detail": ""
+    },
+    {
+      "id": "base_neg2_conversion",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 77,
+      "seconds": 1.2,
+      "detail": ""
+    },
+    {
+      "id": "min_path_effort_grid",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 324,
+      "seconds": 4.1,
+      "detail": ""
+    },
+    {
+      "id": "matrix_chain_multiplication",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 228,
+      "seconds": 2.9,
+      "detail": ""
+    },
+    {
+      "id": "subarrays_sum_equals_k",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 185,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "min_station_refuels",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 203,
+      "seconds": 2.7,
+      "detail": ""
+    },
+    {
+      "id": "render_escaped_template",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 291,
+      "seconds": 3.7,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert render(\"Hi {{name}}!\", {\"name\": \"Bob\"}) == \"Hi Bob!\"\\nassert render(\"{{name}}\", {\"name\": \"Bob\"}) == \"Bob\"\\nassert render(\"x\", {}) == \"x\"\\nassert render(\"{{a}}{{b}}\", {\"a\": \"1\", \"b\": \"2\"}) == \"12\"\\ntry:\\n render(\"{{z}}\", {})\\n r = \"noerr\"\\nexcept KeyError:\\n r = \"err\"\\nassert r == \"err\"\\ntry:\\n render(\"abc~\", {})\\n r = \"noerr\"\\nexcept ValueError:\\n r = \"err\"\\nassert r\n--code-head--\ndef render(tpl, env):\n    result = []\n    i = 0\n    n = len(tpl)\n    while i < n:\n        c = tpl[i]\n        if c == '\\\\':\n            if i + 1 >= n:\n                raise ValueError(\"Trailing escape character\")\n            result.append(tpl[i + 1])\n            i += 2\n        elif c == '{':\n            if i + 1 < n and tpl[i + 1] == '{':\n                # Field: find nearest '}}'\n                c"
+    },
+    {
+      "id": "solve_linear_congruence",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 235,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "max_product_after_cut",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 93,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "count_digit_occurrences",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 49,
+      "seconds": 0.8,
+      "detail": ""
+    },
+    {
+      "id": "count_divisible_subsets",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 124,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "min_assignment_cost",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 195,
+      "seconds": 2.5,
+      "detail": ""
+    },
+    {
+      "id": "minimize_largest_block_sum",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 150,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "count_n_queens",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 189,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "grid_wall_escape",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 332,
+      "seconds": 4.2,
+      "detail": ""
+    },
+    {
+      "id": "min_join_cost",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 189,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "count_domino_tilings",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 319,
+      "seconds": 3.9,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert count_domino_tilings(2, 3) == 3\\nassert count_domino_tilings(2, 2) == 2\\nassert count_domino_tilings(1, 1) == 0\\nassert count_domino_tilings(1, 2) == 1\\nassert count_domino_tilings(3, 4) == 11\\nassert count_domino_tilings(4, 4) == 36\\nassert count_domino_tilings(0, 5) == 1\\n', ns)\n  File \"<string>\", line 2, in <module>\nAssertionError\n--code-head--\ndef count_domino_tilings(rows, cols):\n    if rows < 0 or cols < 0:\n        raise ValueError(\"rows and cols must be nonnegative\")\n    if rows * cols > 16:\n        raise ValueError(\"rows * cols must be at most 16\")\n    if rows == 0 or cols == 0:\n        return 1\n    if rows < cols:\n        rows, cols = cols, rows\n    full = (1 << cols) - 1\n    dp = [0] * (1 << cols)\n    dp[0] = 1\n    for _ in range("
+    },
+    {
+      "id": "excel_column_title",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 87,
+      "seconds": 1.3,
+      "detail": ""
+    },
+    {
+      "id": "trap_rain_water",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 183,
+      "seconds": 2.4,
+      "detail": ""
+    },
+    {
+      "id": "daily_temperatures",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 105,
+      "seconds": 1.5,
+      "detail": ""
+    },
+    {
+      "id": "word_pattern_bijection",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 130,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "count_islands",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 242,
+      "seconds": 3.0,
+      "detail": ""
+    },
+    {
+      "id": "summary_ranges",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 126,
+      "seconds": 1.7,
+      "detail": ""
+    },
+    {
+      "id": "knapsack_reconstruct",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 341,
+      "seconds": 4.3,
+      "detail": ""
+    },
+    {
+      "id": "eulerian_trail",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 398,
+      "seconds": 5.0,
+      "detail": ""
+    },
+    {
+      "id": "decode_nested_repeat",
+      "rep": 0,
+      "tier": 3,
+      "status": "RUNTIME_ERROR ValueError Unmatched ]",
+      "ok": false,
+      "completion_tokens": 244,
+      "seconds": 4.2,
+      "detail": "RUNTIME_ERROR ValueError Unmatched ]\n--code-head--\ndef decode_nested_repeat(s):\n    def parse(i):\n        out = []\n        while i < len(s):\n            c = s[i]\n            if c == '\\\\':\n                if i + 1 >= len(s):\n                    raise ValueError(\"Trailing backslash\")\n                out.append(s[i + 1])\n                i += 2\n            elif c == ']':\n                raise ValueError(\"Unmatched ]\")\n            elif c == '[':\n      "
+    },
+    {
+      "id": "shortest_threshold_slice",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 238,
+      "seconds": 3.1,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert shortest_threshold_slice([2, -1, 2], 3) == 3\\nassert shortest_threshold_slice([], 0) == 0\\nassert shortest_threshold_slice([1, 2], 4) == 0\\nassert shortest_threshold_slice([1, 2, 3], 3) == 1\\nassert shortest_threshold_slice([84, -37, 32, 40, 95], 167) == 3\\nassert shortest_threshold_slice([-5], -5) == 1\\nassert shortest_threshold_slice([-2, -3], 0) == 0\\n', ns)\n  Fil\n--code-head--\ndef shortest_threshold_slice(nums, threshold):\n    n = len(nums)\n    if n == 0:\n        return 0\n\n    # prefix[i] = sum of nums[:i]\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + nums[i]\n\n    # Monotonic increasing stack of prefix indices:\n    # prefix[stack[k]] < prefix[stack[k+1]] for all k.\n    stack = []\n    for i in range(n + 1):\n        if not stack or "
+    },
+    {
+      "id": "glob_full_match",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 280,
+      "seconds": 3.5,
+      "detail": ""
+    },
+    {
+      "id": "max_product_slice",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 251,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "largest_ones_square",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 266,
+      "seconds": 3.6,
+      "detail": ""
+    },
+    {
+      "id": "next_greater_steps",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 124,
+      "seconds": 1.8,
+      "detail": ""
+    },
+    {
+      "id": "repeating_decimal",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 361,
+      "seconds": 4.6,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert repeating_decimal(1, 6) == \"0.1(6)\"\\nassert repeating_decimal(1, 90) == \"0.0(1)\"\\nassert repeating_decimal(-22, 7) == \"-3.(142857)\"\\nassert repeating_decimal(-50, -8) == \"6.25\"\\nassert repeating_decimal(0, -7) == \"0\"\\nassert repeating_decimal(4, 2) == \"2\"\\ndef rejects_zero_denominator():\\n    try: repeating_decimal(1, 0)\\n    except ZeroDivisionError: return True\\n  \n--code-head--\ndef repeating_decimal(numerator, denominator):\n    if denominator == 0:\n        raise ZeroDivisionError(\"division by zero\")\n\n    # Determine the sign: negative exactly when the nonzero quotient is negative.\n    negative = (numerator < 0) != (denominator < 0)\n    num = abs(numerator)\n    den = abs(denominator)\n\n    # Integer part.\n    int_part = num // den\n    rem = num % den\n\n    if rem == 0:\n    "
+    },
+    {
+      "id": "directed_euler_walk",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 312,
+      "seconds": 4.1,
+      "detail": "ASSERT_FAIL\n    exec('\\ndef valid_euler_walk(walk, n, edges):\\n    from collections import Counter\\n    if not edges: return walk == ([0] if n else [])\\n    if not isinstance(walk, list) or len(walk) != len(edges) + 1: return False\\n    if any(not isinstance(v, int) or not 0 <= v < n for v in walk): return False\\n    return Counter(zip(walk, walk[1:])) == Counter(map(tuple, edges))\\nassert valid_e\n--code-head--\ndef directed_euler_walk(n, edges):\n    if not edges:\n        return [0] if n > 0 else []\n\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    outdeg = [0] * n\n\n    for u, v in edges:\n        adj[u].append(v)\n        outdeg[u] += 1\n        indeg[v] += 1\n\n    start = None\n    for i in range(n):\n        diff = outdeg[i] - indeg[i]\n        if diff == 1:\n            start = i\n        elif diff != "
+    },
+    {
+      "id": "min_ragged_wrap",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 418,
+      "seconds": 6.7,
+      "detail": ""
+    },
+    {
+      "id": "deadline_dispatch",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 861,
+      "seconds": 10.9,
+      "detail": ""
+    },
+    {
+      "id": "expand_counted_pattern",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 274,
+      "seconds": 3.7,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert expand_counted_pattern(\"2[a3[b]]\") == \"abbbabbb\"\\nassert expand_counted_pattern(\"\") == \"\"\\nassert expand_counted_pattern(\"0[abc]2[]x\") == \"x\"\\nassert expand_counted_pattern(r\"2[a\\\\]b]\\\\3\\\\\\\\\") == \"a]ba]b3\\\\\\\\\"\\nassert expand_counted_pattern(\"02[a] 1[b]\") == \"aa b\"\\nassert expand_counted_pattern(\"10[z]\") == \"zzzzzzzzzz\"\\ndef rejects_pattern(s):\\n    try: expand_counte\n--code-head--\ndef expand_counted_pattern(s):\n    def parse(i):\n        parts = []\n        total = 0\n        n = len(s)\n        while i < n:\n            c = s[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    raise ValueError(\"Trailing backslash\")\n                parts.append(s[i + 1])\n                total += 1\n                i += 2\n            elif c == ']':\n                retur"
+    },
+    {
+      "id": "min_capacity_for_days",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 155,
+      "seconds": 2.1,
+      "detail": ""
+    },
+    {
+      "id": "smallest_fixed_digit_sum",
+      "rep": 0,
+      "tier": 2,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 161,
+      "seconds": 2.6,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert smallest_fixed_digit_sum(3, 15) == 159\\nassert smallest_fixed_digit_sum(2, 10) == 19\\nassert smallest_fixed_digit_sum(1, 0) == 0\\nassert smallest_fixed_digit_sum(2, 0) == -1\\nassert smallest_fixed_digit_sum(3, 28) == -1\\nassert smallest_fixed_digit_sum(4, 10) == 1009\\nassert smallest_fixed_digit_sum(1, 1) == 1\\nassert smallest_fixed_digit_sum(3, 27) == 999\\n', ns)\n  \n--code-head--\ndef smallest_fixed_digit_sum(d, s):\n    if s < 0 or s > 9 * d:\n        return -1\n    if d == 1:\n        return s  # s is 0..9 here\n    if s == 0:\n        return -1\n    digits = [0] * d\n    digits[0] = 1\n    rem = s - 1\n    for i in range(d - 1, 0, -1):\n        add = min(9, rem)\n        digits[i] = add\n        rem -= add\n        if rem == 0:\n            break\n    return int(''.join(str(x) for x in "
+    },
+    {
+      "id": "assignment_min_cost_bitmask",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 175,
+      "seconds": 2.8,
+      "detail": ""
+    },
+    {
+      "id": "grid_keys_shortest_path",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 491,
+      "seconds": 7.4,
+      "detail": ""
+    },
+    {
+      "id": "count_grid_independent_sets",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 252,
+      "seconds": 3.2,
+      "detail": ""
+    },
+    {
+      "id": "first_winning_subtraction_move",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 147,
+      "seconds": 2.0,
+      "detail": ""
+    },
+    {
+      "id": "minimum_max_lateness",
+      "rep": 0,
+      "tier": 3,
+      "status": "ASSERT_FAIL",
+      "ok": false,
+      "completion_tokens": 235,
+      "seconds": 3.0,
+      "detail": "ASSERT_FAIL\n    exec('\\nassert minimum_max_lateness([(3, 6), (2, 8), (1, 9), (4, 9), (3, 14), (2, 15)]) == 1\\nassert minimum_max_lateness([]) == 0\\nassert minimum_max_lateness([(5, 3)]) == 2\\nassert minimum_max_lateness([(1, 10), (1, 20)]) == -9\\nassert minimum_max_lateness([(4, 100), (1, 1)]) == 0\\nassert minimum_max_lateness([(2, 5), (3, 5)]) == 0\\n', ns)\n  File \"<string>\", line 5, in <module>\nA\n--code-head--\ndef minimum_max_lateness(jobs):\n    \"\"\"Return the minimum possible maximum lateness for the given jobs.\n\n    Each job is a (duration, deadline) pair with a positive integer duration\n    and an integer deadline. All jobs start at time 0 and run without overlap\n    on one machine; idle time is allowed. The lateness of a job finishing at\n    time t is t - deadline (may be negative). The empty list yi"
+    },
+    {
+      "id": "repeating_positional_cycle_length",
+      "rep": 0,
+      "tier": 3,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 234,
+      "seconds": 3.1,
+      "detail": ""
+    },
+    {
+      "id": "min_swaps_to_sorted",
+      "rep": 0,
+      "tier": 2,
+      "status": "PASS",
+      "ok": true,
+      "completion_tokens": 157,
+      "seconds": 2.1,
+      "detail": ""
+    }
+  ]
+}
