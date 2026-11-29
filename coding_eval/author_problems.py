@@ -436,8 +436,156 @@ DOMAIN = {
     # not a claim about the problem, and tighter caps never produce an unfair assert.
     "smallest_fixed_digit_sum": lambda a: (len(a) == 2 and _isint(a[0]) and 1 <= a[0] <= 1000
                                            and _isint(a[1]) and 0 <= a[1] <= 9000),
+
+    # ---- added 2026-11-28 evening, after --suite-audit reached 101 problems and printed the 15
+    # whose holes the rule could not close. Same discipline: every clause below is transcribed
+    # from the prompt (quoted), and the caps are a probe budget rather than a claim about the
+    # problem — a tighter domain can only refuse probes, never invent an assert.
+    # Four of these are in ANY_GOLD and will still get no gold: a domain tells you the probe is
+    # fair to ask, not that the answer is unique.
+    # prompt: "brackets inside single- or double-quoted string literals do not count ... a
+    # backslash escapes the next char; an unterminated literal swallows the rest of the input"
+    "balanced_code": lambda a: (len(a) == 1 and isinstance(a[0], str) and len(a[0]) <= 200),
+    # prompt: "nodes 0..n-1 and edges given as a list of [u, v] pairs ... may be disconnected,
+    # may contain duplicate edges, and may contain self-loops ... n == 0 returns []"
+    "bipartition_coloring": lambda a: (
+        len(a) == 2 and _isint(a[0]) and 0 <= a[0] <= 30 and isinstance(a[1], list)
+        and len(a[1]) <= 60
+        and all(isinstance(e, (list, tuple)) and len(e) == 2
+                and all(_isint(v) and 0 <= v < a[0] for v in e) for e in a[1])),
+    # prompt: "Inputs are integers", "Raise ZeroDivisionError when d is zero" — a raise is not
+    # assertable with ==, so d == 0 is excluded (HELD OUT, so this only makes the report honest)
+    "canonical_fraction": lambda a: (len(a) == 2 and all(_isint(v) and abs(v) <= 1000 for v in a)
+                                     and a[1] != 0),
+    # prompt: "how many integers in [1, n] are coprime to m ... count_coprime(0, m) == 0; m == 1
+    # means every integer in [1, n] counts". "n <= 1012 in principle, but keep inputs small", so
+    # the cap is the prompt's own instruction; m <= 0 is nowhere covered and stays out.
+    "count_coprime_inclusion_exclusion": lambda a: (
+        len(a) == 2 and _isint(a[0]) and 0 <= a[0] <= 10 ** 6
+        and _isint(a[1]) and 1 <= a[1] <= 10 ** 6),
+    # prompt: "a longest common subsequence of strings a and b"
+    "lcs_string": lambda a: (len(a) == 2 and all(isinstance(x, str) and len(x) <= 60
+                                                 and x.isascii() for x in a)),
+    # prompt: "heights is a rectangular grid of non-negative integers, at least 1x1", "A 1x1 grid
+    # has effort 0"
+    "min_path_effort_grid": lambda a: (
+        len(a) == 1 and _intgrid(a[0], max_side=12) and bool(a[0])
+        and all(r for r in a[0]) and all(v >= 0 for r in a[0] for v in r)),
+    # prompt: "start_fuel liters ... stations is a list of [position, capacity] pairs ... If
+    # start_fuel >= target, return 0 even with no stations ... positions are strictly positive"
+    "min_station_refuels": lambda a: (
+        len(a) == 3 and _isint(a[0]) and a[0] >= 0 and _isint(a[1]) and 0 <= a[1] <= 10 ** 6
+        and isinstance(a[2], list) and len(a[2]) <= 50
+        and all(isinstance(st, (list, tuple)) and len(st) == 2
+                and all(_isint(v) for v in st) and st[0] >= 1 and st[1] >= 0 for st in a[2])),
+    # prompt: "either end of the list nums (non-empty list of non-negative integers)"
+    "predict_the_winner": lambda a: (len(a) == 1 and _ilist(a[0], lo=0, hi=10 ** 6, maxlen=20)
+                                     and bool(a[0])),
+    # prompt: "A backslash as the very last character of s raises ValueError" — excluded, same
+    # reason as a zero denominator (HELD OUT: report honesty only, never sharpened)
+    "parse_kv_escaped": lambda a: (len(a) == 1 and isinstance(a[0], str) and len(a[0]) <= 200
+                                   and not a[0].endswith("\\")),
+    # prompt: "the LENGTH of the shortest substring of s containing every character of t with at
+    # least its multiplicity, or -1 if none exists"
+    "min_window": lambda a: (len(a) == 2 and all(isinstance(x, str) and len(x) <= 200
+                                                 and x.isascii() for x in a)),
+    # prompt: "the area of the largest axis-aligned rectangle inside the histogram of bar heights
+    # (widths 1). Return 0 for an empty list" — a bar below 0 is not a height anyone promised
+    "histogram": lambda a: len(a) == 1 and _ilist(a[0], lo=0, hi=10 ** 6, maxlen=200),
+    # prompt: "a list of [start, end] pairs ... returns a new list of non-overlapping [start, end]
+    # pairs covering the same points, sorted by start. Touching intervals (end == next start)
+    # merge" — a reversed pair covers no points, so start <= end
+    "merge_intervals": lambda a: (
+        len(a) == 1 and isinstance(a[0], list) and len(a[0]) <= 60
+        and all(isinstance(iv, (list, tuple)) and len(iv) == 2
+                and all(_isint(v) and abs(v) <= 10 ** 6 for v in iv)
+                and iv[0] <= iv[1] for iv in a[0])),
+    # prompt: "the k most frequent words, ordered by frequency descending then alphabetically
+    # ascending for ties". k past the number of distinct words, and a negative k, are not covered
+    # by the prose, so both stay out; so does a word with anything but letters in it.
+    "top_k_words": lambda a: (
+        len(a) == 2 and isinstance(a[0], list) and len(a[0]) <= 200
+        and all(isinstance(w, str) and w and set(w) <= set(string.ascii_lowercase)
+                for w in a[0])
+        and _isint(a[1]) and 0 <= a[1] <= max(len(a[0]), 1)),
+    # prompt: "the indices (i, j), i < j, of the two elements whose sum is closest to target; on
+    # equal closeness return the pair found first in index order" — the tie-break IS pinned, so
+    # this gold is unique; fewer than two elements has no pair and is not covered
+    "closest_sum_pair": lambda a: (len(a) == 2 and _ilist(a[0], maxlen=200) and len(a[0]) >= 2
+                                   and _isint(a[1]) and abs(a[1]) <= 10 ** 7),
+    # prompt: "the length of the longest run of consecutive integers present in nums (duplicates
+    # ignored), 0 for an empty list"
+    "longest_consec": lambda a: len(a) == 1 and _ilist(a[0], maxlen=200),
+    # prompt: "the index of target in a sorted-then-rotated array of distinct integers, or -1" —
+    # at most one descent is exactly what rotated-and-sorted means
+    "rotated_search": lambda a: (
+        len(a) == 2 and _ilist(a[0], maxlen=200, distinct=True) and _isint(a[1])
+        and sum(1 for i in range(len(a[0]) - 1) if a[0][i] > a[0][i + 1]) <= 1),
+    # prompt: "any longest contiguous palindromic substring of s (length >= 1 for non-empty s;
+    # return "" for "")" — ANY, so this entry only bounds the probe, never the answer
+    "palindrome_sub": lambda a: (len(a) == 1 and isinstance(a[0], str) and len(a[0]) <= 100
+                                 and a[0].isascii()),
 }
 
+
+# ------------------------------------------------------------------ gold that is not unique
+# The domain rule asks "is this input one the prompt covers?". It cannot ask the other question,
+# which is "is this OUTPUT the only correct one?". For these problems the prose says explicitly
+# that several answers are valid, so the reference's answer on a probe is one legal output among
+# many and pinning it as law would fail a correct program that picked differently. That is a
+# different mistake from being soft, and it is the more expensive one, because it teaches the
+# student to reproduce one arbitrary traversal.
+#
+# Each value is quoted from the prompt, and check_any_gold() refuses to run if the quote is not
+# there: a set like this is an excuse to skip sharpening unless it is tied to the text that
+# earned it. (min_join_cost, glob_full_match, min_swaps_to_sorted and friends also contain "any",
+# but about INPUTS or about which two lengths you happen to pick — their ANSWER is unique, so they
+# are not here.)
+ANY_GOLD = {
+    "palindrome_sub": "returning any longest contiguous palindromic substring of s",
+    "anagrams": "groups may be in any order, as may words within a group",
+    "course_order": "return ANY valid study order as a list of all n courses",
+    "lcs_string": "If several longest common subsequences exist, ANY one is accepted",
+    "bipartition_coloring": "any valid coloring is accepted",
+    "knapsack_reconstruct": "If several selections achieve best, any one is accepted",
+    "eulerian_trail": "If several trails exist, any one is accepted",
+    "directed_euler_walk": "Return any list of vertices describing one continuous walk",
+}
+
+
+def check_any_gold():
+    """Every ANY_GOLD quote must still be in its prompt, and every such problem must exist."""
+    bad = []
+    for pid, quote in sorted(ANY_GOLD.items()):
+        prob = next((p for p in PROBLEMS if p["id"] == pid), None)
+        if prob is None:
+            bad.append(f"{pid}: no such problem")
+            continue
+        if " ".join(quote.split()) not in " ".join(prob["prompt"].split()):
+            bad.append(f"{pid}: {quote!r} is not in the prompt any more — re-read it before "
+                       f"refusing to sharpen this problem")
+    if bad:
+        raise SystemExit("ANY_GOLD is stale, refusing to audit:\n  " + "\n  ".join(bad))
+    return len(ANY_GOLD)
+
+
+def gold_policy(pid, stmt):
+    """(may_sharpen, why_not) for a candidate assert. None means "nothing to complain about".
+
+    Two independent reasons a probe cannot become law: the input is outside the prompt's declared
+    domain, or the prompt does not single this answer out. The first is the reference being
+    unconstrained, the second is the reference being one of many — the same conclusion, for
+    different reasons, and both reported rather than swallowed.
+    """
+    if pid in ANY_GOLD:
+        return False, (f"the prompt accepts any valid answer ({ANY_GOLD[pid]!r}), so this gold "
+                       f"is one legal output among several")
+    verdict = assert_domain_verdict(pid, stmt)
+    if verdict is False:
+        return False, "its arguments are outside the domain the prompt declares"
+    if verdict is None:
+        return False, "no DOMAIN entry, so no probe here has a stated input contract"
+    return True, None
 
 def domain_status(pid, argvals):
     """True / False / None: inside the declared domain, outside it, or nobody declared one.
@@ -544,10 +692,15 @@ def check_domains():
         if prob is None:
             bad.append(f"{pid}: no such problem (renamed id in DOMAIN?)")
             continue
-        fname = func_name(prob)
+        # the name the tests actually call, which is the reference's name when there is one:
+        # `min_station_refuels` ships asserts about min_refuels(...), and looking for
+        # min_station_refuels( found none, which reads as "this entry is unverifiable" and is
+        # instead the id/symbol split again.
+        fname = entry_name(pid)
         own = cases_from(prob["tests"], fname)
         if not own:
-            bad.append(f"{pid}: no literal cases to check the domain against")
+            bad.append(f"{pid}: no literal cases to check the domain against (looked for "
+                       f"{fname}())")
             continue
         for a in own:
             st = domain_status(pid, a)
@@ -770,6 +923,8 @@ def suite_audit(args):
                 decl_s.append(s)
             ev.append(dict(assert_stmt=s, tier=x["tier"], declared=x["declared"],
                            args=repr(x["args"]), gold=x["gold"], mutant=x["mutant"]))
+        if p["id"] in ANY_GOLD:
+            decl_s = []                      # the answer is not unique, whatever the mutant says
         proposals[p["id"]] = decl_s          # only in-domain, declared gold may be sharpened
         evidence[p["id"]] = ev
         rows.append((p["id"], st, bool(reasons)))
@@ -782,7 +937,9 @@ def suite_audit(args):
         print(f"  {flag} {p['id']:36s} asserts={st['asserts']:>2} killed={st['killed']:>2} "
               f"genuine={st['genuine']:>2}({st['genuine'] - st['genuine_undeclared']} in-domain) "
               f"equiv={st['equiv']:>2} order-only={st['silent']:>2} "
-              f"probes={st['nprobes']:>3} -> {len(proposals[p['id']])} sharpenable")
+              f"probes={st['nprobes']:>3} -> "
+              + ("no gold assert exists: the prompt accepts any valid answer"
+                 if p["id"] in ANY_GOLD else f"{len(proposals[p['id']])} sharpenable"))
     sharp = [r for r in rows if "killed" in r[1]]
     dead = [r[0] for r in rows if "killed" not in r[1]]
     weak = [r for r in sharp if r[1]["genuine"] > args.max_genuine]
@@ -905,6 +1062,12 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             if stmts or (prior or {}).get(pid):
                 refused.append((pid, "no reference to check gold against"))
             continue
+        if pid in ANY_GOLD:
+            n = len(stmts) + len((prior or {}).get(pid, []))
+            if n:
+                refused.append((pid, f"{n} asserts refused: the prompt says {ANY_GOLD[pid]!r}, so "
+                                     f"this gold is one legal answer among several"))
+            continue
         if pid not in DOMAIN:
             n = len(stmts) + len((prior or {}).get(pid, []))
             if n:
@@ -933,12 +1096,9 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             if not s or s in have or s in seen:
                 continue
             seen.add(s)
-            verdict = assert_domain_verdict(pid, s)
-            if verdict is False:
-                refused.append((pid, f"{s[:44]} -> probe is outside the declared domain"))
-                continue
-            if verdict is None:
-                refused.append((pid, f"{s[:44]} -> arguments not checkable against DOMAIN"))
+            ok, why = gold_policy(pid, s)
+            if not ok:
+                refused.append((pid, f"{s[:44]} -> {why}"))
                 continue
             enlarged = prob["tests"].rstrip() + "\n" + "\n".join(good) + "\n" + s + "\n"
             with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
@@ -1210,6 +1370,8 @@ def main():
 
     if args.check_domains:
         print(f"{check_domains()} DOMAIN entries agree with their own problems' shipped cases")
+        print(f"{check_any_gold()} problems are quoted as accepting any valid answer, so no gold "
+              f"assert may be written for them")
         return
 
     if args.check_refs:
@@ -1219,6 +1381,7 @@ def main():
     if args.suite_audit:
         args.allow_known_ids = True          # auditing the suite against itself
         check_domains()                      # a validator that rejects its own suite is a bug
+        check_any_gold()                     # and a prompt that accepts any answer gets no gold
         check_references()                   # and every reference answers under the name used here
         suite_audit(args)
         return

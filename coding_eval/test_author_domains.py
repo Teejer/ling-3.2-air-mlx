@@ -150,6 +150,41 @@ check("the shipped case is still probed (the domain never starves a problem)",
       filtered["nprobes"] >= 1, True)
 A.DOMAIN["edit_distance"] = saved
 
+# ------------------------------------------- 4b. the name the domain is checked against
+print("\n4b. a domain is verified against the asserts the problem actually ships")
+check("entry_name finds the symbol a reference is written under",
+      A.entry_name("min_station_refuels"), "min_refuels")
+check("and falls back to the prompt when there is no reference",
+      A.entry_name("word_break"), "word_break")
+check("so check_domains does not report an unverifiable entry for a naming split",
+      A.check_domains() >= 36, True)
+
+# ---------------------------------------------------- 5. gold that is not unique
+print("\n5. a prompt that accepts several valid answers gets no gold assert")
+check("every ANY_GOLD quote is still verbatim in its prompt",
+      A.check_any_gold(), len(A.ANY_GOLD))
+check("a problem with one right answer is still sharpenable",
+      A.gold_policy("coin_change", "assert coin_change([1], 1) == 1"), (True, None))
+ok, why = A.gold_policy("lcs_string", "assert lcs('ab', 'ab') == 'ab'")
+check("an ambiguous problem is refused", ok, False)
+check("and the reason names the ambiguity rather than the input",
+      "any valid answer" in (why or ""), True)
+ok, why = A.gold_policy("coin_change", "assert coin_change([8, 0, 0], 4) == 0")
+check("an out-of-domain probe keeps the domain reason", ok, False)
+check("which is a different sentence from the ambiguity one",
+      "outside the domain" in (why or ""), True)
+saved_quote = A.ANY_GOLD["lcs_string"]
+A.ANY_GOLD["lcs_string"] = "every longest subsequence is the same one"
+try:
+    A.check_any_gold()
+    check("a quote that no longer matches the prompt stops the tool", "it kept running", "SystemExit")
+except SystemExit as exc:
+    check("a quote that no longer matches the prompt stops the tool",
+          "not in the prompt" in str(exc), True)
+A.ANY_GOLD["lcs_string"] = saved_quote
+check("and the table works again once the quote is honest",
+      A.check_any_gold(), len(A.ANY_GOLD))
+
 print()
 if FAILS:
     print(f"{len(FAILS)} FAILED:")
