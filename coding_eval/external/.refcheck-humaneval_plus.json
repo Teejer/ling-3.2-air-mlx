@@ -1,0 +1,18 @@
+{
+  "key": {
+    "pack_sha256": "908377f1daf28dcb36846db73a5662b2e05a9907407c2696c89ad9d3b0b04492",
+    "cpu": 20,
+    "as_bytes": 4294967296,
+    "python": "3.12.15",
+    "adapter_sha256": "c43ce95c8f7c1967e0caf3c9cf34c36e1f8c376450209b80c31243392de6dd8e",
+    "examples": 3,
+    "name": "humaneval_plus"
+  },
+  "when": "2026-11-28 18:54:11",
+  "bad": [
+    "HumanEval-32 (find_zero): RUNTIME_ERROR TypeError Value after * must be an iterable, not float RUNTIME_ERROR TypeError Value after * must be an iterable, not float"
+  ],
+  "slow": [
+    "HumanEval-139 9.0s"
+  ]
+}

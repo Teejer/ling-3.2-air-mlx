@@ -1,0 +1,18 @@
+{
+  "key": {
+    "pack_sha256": "132d01c96df6b4b0fe0cbb8414092fe62c51b873b160d1ec8fc2ded28484865a",
+    "cpu": 20,
+    "as_bytes": 4294967296,
+    "python": "3.12.15",
+    "adapter_sha256": "c43ce95c8f7c1967e0caf3c9cf34c36e1f8c376450209b80c31243392de6dd8e",
+    "examples": 3,
+    "name": "mbpp_plus"
+  },
+  "when": "2026-11-28 18:54:55",
+  "bad": [
+    "mbpp-590 (polar_rect): ASSERT_FAIL ASSERT_FAIL\n  File \"<string>\", line 27, in <module>\n  File \"<string>\", line 21, in asserti"
+  ],
+  "slow": [
+    "mbpp-599 11.6s"
+  ]
+}

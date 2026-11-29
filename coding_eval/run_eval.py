@@ -119,14 +119,22 @@ def check_suite(problems):
         sys.exit("suite is broken, refusing to score:\n  " + "\n  ".join(bad))
 
 
-def run_tests(workdir, code, tests):
+def run_tests(workdir, code, tests, cpu=8, as_bytes=2 << 30):
+    """Execute `code` against `tests` in a subprocess; (status, detail).
+
+    `cpu`/`as_bytes` are the rlimits. They default to what the internal suite has always used, and
+    `external_eval.py` raises them because HumanEval+ and MBPP+ check blocks import numpy and
+    enumerate thousands of adversarial inputs — measured, not assumed, by `external_eval --check`,
+    which fails loudly if the ceiling is what makes a reference answer fail. A limit that quietly
+    turns a correct program into RUNTIME_ERROR is reporting the sandbox; both arms must share one.
+    """
     sol = Path(workdir, "sol.py")
     sol.write_text(code)
     harness = f"""
 import resource, sys, traceback
-resource.setrlimit(resource.RLIMIT_CPU, (8, 8))
+resource.setrlimit(resource.RLIMIT_CPU, ({cpu}, {cpu}))
 try:
-    resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+    resource.setrlimit(resource.RLIMIT_AS, ({as_bytes}, {as_bytes}))
 except ValueError:
     pass
 try:
@@ -152,7 +160,7 @@ except Exception as e:
         # same length written in the same second make python import the PREVIOUS one.
         p = subprocess.run(
             [sys.executable, "-B", "harness.py"], cwd=workdir,
-            capture_output=True, text=True, timeout=25,
+            capture_output=True, text=True, timeout=max(25, cpu + 15),
         )
     except subprocess.TimeoutExpired:
         return "TIMEOUT", "timeout"

@@ -19,3 +19,6 @@ Ling-3.2-air-MLX-mixed-4-8bit-r1/
 # fused engine packs (84G each, rebuild with fuse_engine.sh)
 Ling-3.2-air-MLX-mixed-4-8bit-r*/
 coding_eval/variants/
+# third-party eval packs: an instrument, ~16 MB, re-downloadable from the URLs in PROVENANCE.md
+coding_eval/external/*.jsonl
+coding_eval/external/*.parquet

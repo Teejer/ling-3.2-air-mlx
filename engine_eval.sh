@@ -6,6 +6,10 @@
 # Usage: ./engine_eval.sh PACK_DIR TAG [run_eval.py args...]
 #   ./engine_eval.sh Ling-3.2-air-MLX-mixed-4-8bit-r3e r3e
 #   ./engine_eval.sh Ling-3.2-air-MLX-mixed-4-8bit-r3e r3e-b4k --max-tokens 4096
+#   RUNNER=coding_eval/repair_eval.py ./engine_eval.sh ... r3e-fix --tag r3e-fix
+#       anything that speaks run_eval's --base-url/--expect CLI can be served here; the
+#       retagging step is skipped for a runner that already names its own outputs, because
+#       moving "the newest result file" would grab one of two and orphan the other.
 #   ./engine_eval.sh Ling-3.2-air-MLX-mixed-4-8bit ctl-eng --temperature 0.3 --reps 3
 #
 # Results are retagged TAG-<stamp>.json so provenance survives (the server reports one
@@ -42,10 +46,17 @@ done
 curl -sf "http://127.0.0.1:$PORT/v1/models" | grep -q '"loaded":true' \
   || { echo "LOAD_FAIL"; tail -25 "$LOG"; exit 1; }
 
-.venv/bin/python coding_eval/run_eval.py --base-url "http://127.0.0.1:$PORT" \
+RUNNER=${RUNNER:-coding_eval/run_eval.py}
+BEFORE=$(ls coding_eval/results/*.json 2>/dev/null | sort)
+".venv/bin/python" "$RUNNER" --base-url "http://127.0.0.1:$PORT" \
   --expect Ling "$@" > "coding_eval/eval-$TAG.log" 2>&1 \
   || { echo "EVAL_FAIL"; tail -10 "coding_eval/eval-$TAG.log"; exit 1; }
 
-LAST=$(ls -t coding_eval/results/*.json | head -1)
-mv "$LAST" "coding_eval/results/$TAG-$(basename "$LAST" | grep -o '[0-9]\{8\}-[0-9]\{6\}').json"
-echo "ENGINE_EVAL_OK: $(tail -1 "coding_eval/eval-$TAG.log") -> $TAG"
+if [ "$RUNNER" = "coding_eval/run_eval.py" ]; then
+  LAST=$(ls -t coding_eval/results/*.json | head -1)
+  mv "$LAST" "coding_eval/results/$TAG-$(basename "$LAST" | grep -o '[0-9]\{8\}-[0-9]\{6\}').json"
+  echo "ENGINE_EVAL_OK: $(tail -1 "coding_eval/eval-$TAG.log") -> $TAG"
+else
+  NEW=$(comm -13 <(echo "$BEFORE") <(ls coding_eval/results/*.json | sort))
+  echo "ENGINE_EVAL_OK: runner=$RUNNER produced: $(echo "$NEW" | tr '\n' ' ')"
+fi

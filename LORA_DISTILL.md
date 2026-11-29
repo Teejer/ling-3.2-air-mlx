@@ -205,6 +205,7 @@ union of r3's two runs, `CONTROL-untrained-104` is the untrained pack):
 | control — untrained pack | `a2b9c4267029` (12 problems / 27 asserts) | **85/104** | — |
 | **r3e** — the r3 champion adapter | `a2b9c4267029` | **91/104** | 4 lost / 10 gained, McNemar **p = 0.180** |
 | r3e, temperature 0.3 × 3 reps | pre-sharpening layer | 82 robust-passing | control 72, and 0 items go control-robust → r3e-dead |
+| r3e + execute-and-repair (greedy, 2 rounds) | `a2b9c4267029` | **91/104** — 10 repair turns, 0 conversions | scaffolding buys nothing here: 6 of 13 misses had no honest feedback to give (item 15) |
 
 Both numbers moved relative to the table above because **both** the serving path and the test layer
 changed: the engine path is stricter per item (the two paths agree on 96 of 104), and 27 sharpening
@@ -500,7 +501,11 @@ hit this because they ran right after an eval that had just read the same files.
 
      The reclassification this produces — divergences that the problem's own checker accepts are
      **correct alternative answers**, not holes — is reported as `alt` per problem and never counted
-     as suite weakness. `[[ALT-NUMBERS]]`
+     as suite weakness. Measured over the exhaustive audit (`reports/suite-sharpness-v5.json`):
+     **10 divergences over 4 problems were legal alternatives** — `eulerian_trail` 4, `lcs_string` 3,
+     `palindrome_sub` 2, `bipartition_coloring` 1. They had been counted as holes. The same audit
+     still finds 4 genuine in-domain holes in `lcs_string`, so `alt` is a per-problem verdict reached
+     by running the problem's own checker, not a category excuse that makes weakness disappear.
 
  14. **The zero-training lever had a broken feedback channel, found before it ran.** The repair
      experiment (`repair_eval.py`: run the answer, show the model what failed, ask again) splits each
@@ -514,6 +519,73 @@ hit this because they ran right after an eval that had just read the same files.
      runs. The rule now enforced at startup — before a single request is sent — is that **the
      reference must pass the public half of every problem on its own terms** (2.3 s for all 104),
      with un-pre-flightable problems listed rather than counted as checked.
+
+ 15. **Execute-and-repair converted nothing, and the denominator is the finding.** Run on the
+     champion at greedy, 2 rounds (`results/r3e-fix-*-20261128-184235.json`). Its `-first` file
+     reproduced the plain greedy run **104/104** — a clean cross-check that the Zig engine path and
+     this runner agree with `run_eval` — and then 10 repair turns across the 13 misses converted
+     **zero** of them. The breakdown matters more than the null:
+
+     | | n | what it means |
+     |---|---|---|
+     | failed a PUBLIC assert, so honest feedback existed | 7 | the lever had a real chance here and took none of it |
+     | passed every assert the model was allowed to see | 6 | unreachable by feedback at any temperature |
+
+     `roman`, `weighted_interval_schedule`, `render_escaped_template`, `expand_counted_pattern`,
+     `smallest_fixed_digit_sum`, `minimum_max_lateness` are the second group: the by-index split put
+     every discriminating assert in the private half, so there is nothing to show without leaking the
+     answer key. And `decode_nested_repeat` shows what "got feedback" buys at temp 0 — one turn took
+     it from `RUNTIME_ERROR ValueError Unmatched ]` to passing every *visible* assert while still
+     failing the hidden half. Reporting 0 of 13 would have implied a tested, dead lever; the honest
+     statement is 0 of 7 tested, 6 unreachable. `repair_eval.py` now records `full_detail` (why the
+     private half failed — the model never sees it), a per-problem `feedback` flag, and the repair
+     turns' completion tokens, and prints that split, because "0 conversions" and "0 of 7 fixable"
+     are different experiments wearing the same number. The remaining inference-time lever is
+     **best-of-n ranked by the executor**, which does not need anything shown to the model.
+
+ 16. **Mutation has to be exhaustive, and the suite is softer than the sampled report said.**
+     `mutants()` drew `spots[:cap]` **after** a shuffle, so the mutant set a problem was judged on
+     depended on what the operator list happened to contain: adding statement deletion re-drew every
+     sample. Three problems appeared to get *sharper* between audits with nothing but the sample
+     changing — `next_perm` has 43 spots against a cap of 40, so one spot simply was not tried. With
+     `--mutants 0` (now the default: every spot, 3,838 across 101 references, ~20 min) those three
+     came back exactly to their v4 numbers and **13 problems got softer, none harder**:
+
+     | sharpness claim | v4 (capped at 40) | v5 (all 3,838 mutants) |
+     |---|---|---|
+     | problems accepting a program proven wrong by its own reference | 26 of 101 | **35 of 101** |
+     | …on inputs the prompt actually declares | 23 divergences / 11 problems | **46 / 22 problems** |
+     | problems never mutated at all ("audited" with no evidence) | 4 | **0** |
+
+     A sampled denominator that shrinks while the report keeps its confident shape is the same
+     failure as the id-keyed reference lookup, one level down. `--mutants` named now prints
+     `[SAMPLED k/m mutants]` per problem and names the sampled problems in the summary; the JSON
+     stores `exhaustive`, `mutants_total`, `mutants_run`.
+
+ 17. **A held-out PASS is weaker evidence than a suite PASS.** Exhaustive mutation put
+     `histogram` (1), `canonical_fraction` (1) and `parse_kv_escaped` (2) on the list of problems that
+     accept a program proven wrong by their own reference on prompt-declared inputs — **3 of the 12
+     frozen held-out problems**. They stay soft on purpose: held-out ids are never sharpened, which
+     is what keeps the instrument from moving mid-experiment. The consequence is asymmetric and every
+     "held-out 10/12" above inherits it: the sharpening layer is allowed to close holes on the
+     92-problem half and forbidden from closing them on the 12-problem half that decides whether
+     training helped. It also changes how the grown holdout must be chosen — selection should prefer
+     problems whose sharpness is *proven*, because the holdout's only job is to measure honestly.
+
+ 18. **An outside suite needs an adapter, and the adapter can be the bug.** HumanEval+ stores its
+     answer as an **indented body** to be appended to the signature in `prompt`; feeding
+     `canonical_solution` alone gave `SYNTAX_ERROR unexpected indent (sol.py, line 2)` on 128 of 164
+     problems — a score of ~0 that is entirely the harness. MBPP+ has no `def check(candidate)` at
+     all: its block calls the function by name over adversarial inputs, and its original asserts live
+     *outside* the block, so the honest program is block + `test_list`. Both were caught by
+     `external_eval.py --check`, which demands every reference answer pass its own tests **in our
+     sandbox** before a model is contacted, and the two problems whose reference genuinely disagrees
+     with its own tests are dropped from the denominator and named — not counted as model failures:
+     `HumanEval/32 find_zero`, `mbpp-590 polar_rect`. The rlimits were measured the same way
+     (`cpu=20s as=4GiB`; the internal 8 s ceiling kills `HumanEval-139` at 9.5 s and `mbpp-599` at
+     11.6 s on their own correct answers), and the pre-flight verdict is cached keyed by pack bytes +
+     rlimits + interpreter + adapter checksum, so the second arm does not spend 5 GPU-idle minutes
+     re-running it.
 
 ## Round 3 is published, privately
 
@@ -531,12 +603,16 @@ on exactly one NVMe.
 1. **Grow the holdout from 12 to ~40 before the next round**, authored permissively (GLM or
    Kimi, not consumer chat) through `author_problems.py --author` and past the audit gate.
    A 12-problem holdout cannot resolve the ±3-point effects we are making: McNemar on
-   r3-vs-r4's 5 gains / 9 losses discordance is p ≈ 0.8. The audit also found holes in **7 of
-   the 12** (`word_break`, `eval_expr`, `canonical_fraction`, `lis_reconstruct`,
-   `combo_sum_once`, `kth_largest_stream`, `shortest_cycle_length`) that we deliberately did
-   not sharpen, because moving the frozen set mid-experiment destroys every comparison up to
-   now. So the fix is new, *audited* problems, not repairs to the old ones — and the round
-   after the holdout grows re-baselines both arms on it.
+   r3-vs-r4's 5 gains / 9 losses discordance is p ≈ 0.8. The exhaustive audit also accepts a
+   program proven wrong by its own reference on **7 of the 12**, and on inputs the prompt
+   actually declares on **3 of them** (`histogram`, `canonical_fraction`, `parse_kv_escaped`) —
+   all deliberately left soft, because moving the frozen set mid-experiment destroys every
+   comparison up to now. So the fix is new, *audited* problems, not repairs to the old ones, and
+   the round after the holdout grows re-baselines both arms on it. **Selection rule, added
+   because of item 17: prefer problems whose sharpness is proven** — no accepted wrong program on
+   declared inputs — since the holdout's only job is to measure honestly and a soft held-out PASS
+   is worth less than a sharp suite PASS. `./round5_mutate.sh holdout` stages candidates; they are
+   reviewed by a human and never auto-promoted.
 2. **Round 5 = the mutation experiment** (`./round5_mutate.sh author|harvest|train`), the
    only credible path past the teacher: the donor mutates each seed (boundary / scale /
    compose / paraphrase / generalize), the **student** answers 32 samples per variant, and
@@ -547,19 +623,32 @@ on exactly one NVMe.
    problems at temp 0.3). The one question is whether training on variants makes the
    **original** problem pass; the gate between authoring and harvesting is manual on purpose,
    because a weak variant manufactures wrong labels silently.
-3. **Inference-time scaffolding**: execute-and-repair, and best-of-n ranked by the executor.
-   Zero training risk, and usually more real pass-rate than a LoRA. The robustness run makes
-   this more attractive, not less: 17 borderline problems are exactly what a second sampling
-   plus a test-run can convert, with no weights touched.
-4. **External transfer check** (HumanEval+/MBPP+ or repo-level tasks). Nothing measured so
-   far proves the gain generalises outside our own katas.
+3. **Inference-time scaffolding: best-of-n ranked by the executor.** The other half of this idea
+   is done and measured, and it did not work — execute-and-repair converted **0 of 7** fixable
+   misses on the champion (item 15), and 6 more were unreachable at any temperature because the
+   model already passed every assert it is allowed to see. So the lever that remains is sampling,
+   not feedback: n samples per problem at temperature > 0, and let the suite's own tests pick. That
+   is pass@n, a different and honest number from pass@1, and the 17 borderline problems from the
+   robustness run are exactly where it should show up. Report it as best-of-n with n stated — never
+   mixed into the greedy scoreboard.
+4. **External transfer check — running** (`coding_eval/external_eval.py`, packs and rules in
+   `coding_eval/external/PROVENANCE.md`). HumanEval+ (164) and MBPP+ (378), execution-verified and
+   written by other people, both arms greedy through the same Zig engine path, same `SYSTEM` prompt,
+   same extraction, same subprocess harness. Pre-flight verdict: 163/164 and 377/378 of *their own*
+   reference answers pass their own tests here; `HumanEval/32 find_zero` and `mbpp-590 polar_rect`
+   are dropped from both denominators. This is the only comparison that can say whether the 6-point
+   internal gain is coding or ours; contamination biases the absolute score up for both arms and not
+   the paired difference (see PROVENANCE.md). Repo-level tasks remain the better instrument, and this
+   is not that.
 5. **Re-publish the adapter card with the suite fingerprint.** The hub card says 92/104, which
    was true under the pre-sharpening tests and will not reproduce: the layer has been regenerated
    twice since (`cc0c478129d0`, then `a2b9c4267029`). The result JSONs carry `sharpening`, so the
    card should quote the fingerprint and the score measured **under it** — a number without its
    suite is not reproducible, which is the whole finding of this section.
 6. **Write the remaining input domains, and make authoring produce them.** Half done: `DOMAIN`
-   went 19 → 36 predicates and the reference lookup now reaches **101 of 104** (it reported 70), so
+   went 19 → **41 predicates** (each clause quoted from its prompt, every one checked by
+   `--check-domains` against the problem's own shipped asserts) and the reference lookup now reaches
+   **101 of 104** (it reported 70), so
    `--suite-audit` covers nearly the whole suite and `--check-refs` proves the assembly before it
    runs. Still open: **65 audited problems have no written input contract**, so a hole in one of
    them can be flagged but never closed; and `lru`, `min_stack`, `running_median` are class-shaped,
@@ -568,7 +657,12 @@ on exactly one NVMe.
    probe be a method sequence (`add(1); add(2); median()`) instead of a call. Concretely next: have
    `--author` ship a `domain` predicate with each candidate, so a round-5 problem arrives
    sharpenable rather than generating a review flag nobody can adjudicate afterwards.
-7. **Sharpen the eight `ANY_GOLD` problems with verifiers, not gold.** For `bipartition_coloring`,
+7. **Sharpen the eight `ANY_GOLD` problems with verifiers, not gold — machinery built, layer cut
+   pending.** `CHECKERS` in `author_problems.py` now names each problem's *own* checker helper
+   (`check(res, w, v, cap, best)`, `valid_euler_walk(walk, n, edges)`, `Counter(zip(path, path[1:]))`)
+   sliced from its shipped tests by `ast` — never invented — and `--check-refs` demands every
+   reference satisfy its own notion of legality on every case it ships. A divergent mutant that
+   satisfies the checker is an `alt`, a legal alternative, and no longer a hole. For `bipartition_coloring`,
    `lcs_string`, `eulerian_trail`, `directed_euler_walk`, `knapsack_reconstruct`, `course_order`,
    `anagrams`, `palindrome_sub` the prose accepts several answers, so equality against one reference
    is structurally unfair (item 12) — and on those items a PASS today means "matched *an* answer",
