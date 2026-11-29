@@ -197,6 +197,21 @@ union of r3's two runs, `CONTROL-untrained-104` is the untrained pack):
 | r4 — r3's bank + 131 GLM donor traces | 88 | 79 | 9 |
 | GLM-5.3-Flash donor (the teacher) | 100 | 89 | — |
 
+**The current reading**, measured since that table on the *engine* serving path (`fuse_engine.sh`
++ `engine_eval.sh`) under the sharpened suite, both arms in one session on one machine:
+
+| arm | suite layer | score | paired against control |
+|---|---|---|---|
+| control — untrained pack | `a2b9c4267029` (12 problems / 27 asserts) | **85/104** | — |
+| **r3e** — the r3 champion adapter | `a2b9c4267029` | **91/104** | 4 lost / 10 gained, McNemar **p = 0.180** |
+| r3e, temperature 0.3 × 3 reps | pre-sharpening layer | 82 robust-passing | control 72, and 0 items go control-robust → r3e-dead |
+
+Both numbers moved relative to the table above because **both** the serving path and the test layer
+changed: the engine path is stricter per item (the two paths agree on 96 of 104), and 27 sharpening
+asserts have been added since. The gap is the same finding — +6 items on the same 104 ids — and the
+p value is the honest part: **104 items cannot resolve ±6 when 14 items disagree at all**. That is
+why growing the holdout, not another training round, is the next experiment.
+
 So distillation is worth **+11 over the untrained pack** (81 → 92, and +2 on problems it
 never saw), and r4 gave 4 of that back. r4 lost on *both* kinds of material: −2 on the
 66 ids r3 was trained on (`egyptian_greedy`, `stable_frequency_sort`,
@@ -369,9 +384,14 @@ hit this because they ran right after an eval that had just read the same files.
    claims to. Correcting the probe rule also corrected the headline about the *instrument*:
    sharpness is **12/70 problems and 21 wrong programs**, not 20/70 and 37, because 8 problems
    were only "weak" on inputs no prompt claims to cover. The layer was regenerated to 12
-   problems / 25 asserts, so **both arms are being re-baselined on it** (`ctl-sharp3`,
-   `r3e-sharp3`); the sharp pair and the robustness tables above were measured under the
-   30-assert generation and stand as the instrument's history, not as the current reading.
+   problems / 25 asserts, then to **12 problems / 27** once the two held-out-free holes that
+   `--closure` still flagged were closed. Both arms were re-baselined on each layer, and the
+   re-baseline is itself the result worth keeping: `ctl-sharp3`/`r3e-sharp3` (25 asserts) and
+   `ctl-sharp4`/`r3e-sharp4` (27 asserts) give the **same 85 vs 91, the same 4/10 discordance, the
+   same p = 0.180, item for item**. Two asserts that both arms already pass change nothing, which
+   is what you want a sharpening layer to be — an instrument that bites wrong programs, not scores.
+   The older sharp pair and the robustness tables were measured under the 30-assert generation and
+   stand as the instrument's history, not as the current reading.
 
  10. **A reference looked up by problem id hid a third of the suite, silently.** Three places did
      `getattr(references, problem_id)`, but a reference is named after the symbol its *prompt*
