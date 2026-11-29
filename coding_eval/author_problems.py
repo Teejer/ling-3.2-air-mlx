@@ -70,12 +70,22 @@ BIN = {ast.Add: [ast.Sub], ast.Sub: [ast.Add], ast.Mult: [ast.Add],
        ast.FloorDiv: [ast.Mult], ast.Mod: [ast.FloorDiv]}
 
 
-def mutants(src, cap, seed=0):
-    """(label, source) AST perturbations of a reference solution."""
+def mutant_spots(src):
+    """Every single-point perturbation of a reference: the whole space `mutants` draws from.
+
+    Split out from the drawing so an audit can say HOW MUCH of the space it looked at. With the
+    statement-deletion operator, the suite has 3890 spots across 104 references (max 105), so
+    `cap=0` runs all of them in about 25 minutes and a "no wrong program survives" verdict is exact.
+    The split matters for comparison too: `spots[:cap]` cuts AFTER a shuffle, so adding an operator
+    changes which mutants are even tried — `next_perm` appeared to lose its one accepted-wrong
+    program between two audits for no reason but the sample. An unreported sampled denominator is
+    the id-keyed reference lookup mistake one level down: the denominator shrinks and the report
+    keeps its confident shape.
+    """
     try:
         ast.parse(src)
     except SyntaxError:
-        return
+        return []
     spots = []
     for i, n in enumerate(ast.walk(ast.parse(src))):
         if type(n) in CMP:
@@ -104,8 +114,15 @@ def mutants(src, cap, seed=0):
                 body = getattr(n, field, None)
                 if isinstance(body, list) and len(body) >= 2:
                     spots += [(i, "delstmt", (field, j)) for j in range(len(body))]
-    random.Random(seed).shuffle(spots)
-    for idx, kind, repl in spots[:cap]:
+    return spots
+
+
+def mutants(src, cap, seed=0):
+    """(label, source) AST perturbations of a reference solution, at most `cap` (`0` = all)."""
+    spots = list(mutant_spots(src))
+    if cap:
+        random.Random(seed).shuffle(spots)
+    for idx, kind, repl in (spots[:cap] if cap else spots):
         t2 = ast.parse(src)
         node = list(ast.walk(t2))[idx]
         try:
@@ -1150,6 +1167,7 @@ def mutate_verdict(c, args, tests=None):
         tiers.append(tier)
         declared.append(domain_status(pid, a) is True)
     killed = genuine = undeclared = equiv = silent = alt = tried = 0
+    spots = len(mutant_spots(c["ref"]))
     proposals = []
     with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
         gold = run_cases(wd, c["ref"], fname, probes) if probes else []
@@ -1191,7 +1209,8 @@ def mutate_verdict(c, args, tests=None):
                                   args=hit[1], gold=hit[2][1], mutant=msrc, stmt=vstmt,
                                   shape=verdict_shape(pid, hit[2][1])))
     return dict(killed=killed, genuine=genuine, genuine_undeclared=undeclared, equiv=equiv,
-                silent=silent, alt=alt, mutants=tried, nprobes=len(probes), ncases=len(base),
+                silent=silent, alt=alt, mutants=tried, mutant_spots=spots,
+                exhaustive=(tried >= spots), nprobes=len(probes), ncases=len(base),
                 proposals=proposals)
 
 
@@ -1296,6 +1315,7 @@ def audit_one(c, pool, args):
     tot = v["killed"] + v["genuine"] + v["equiv"]
     stats.update(killed=v["killed"], genuine=v["genuine"], equiv=v["equiv"],
                  silent=v["silent"], alt=v["alt"], mutants=v["mutants"],
+                 mutant_spots=v["mutant_spots"], exhaustive=v["exhaustive"],
                  nprobes=v["nprobes"], ncases=v["ncases"],
                  genuine_undeclared=v["genuine_undeclared"],
                  kill=v["killed"] / tot if tot else 0.0)
@@ -1350,7 +1370,7 @@ def suite_audit(args):
         proposals[p["id"]] = decl_s          # only in-domain, declared gold may be sharpened
         evidence[p["id"]] = ev
         rows.append((p["id"], st, bool(reasons)))
-        if "killed" in st and st["mutants"] == 0:
+        if "killed" in st and st["mutant_spots"] == 0:
             print(f"  UNTESTED {p['id']:36s} the reference has no mutation target: no operator, "
                   f"no number, nothing to delete — nothing was measured here")
         if "killed" not in st:
@@ -1362,6 +1382,8 @@ def suite_audit(args):
         print(f"  {flag} {p['id']:36s} asserts={st['asserts']:>2} killed={st['killed']:>2} "
               f"genuine={st['genuine']:>2}({st['genuine'] - st['genuine_undeclared']} in-domain) "
               f"equiv={st['equiv']:>2} order-only={st['silent']:>2} "
+              + ("" if st["exhaustive"]
+                 else f"[SAMPLED {st['mutants']}/{st['mutant_spots']} mutants] ")
               + (f"legal-alternatives={st['alt']:>2} " if p["id"] in CHECKERS else "")
               + f"probes={st['nprobes']:>3} -> "
               + ("no gold assert exists: the prompt accepts any valid answer"
@@ -1369,8 +1391,14 @@ def suite_audit(args):
                  else f"{len(proposals[p['id']])} sharpenable"))
     sharp = [r for r in rows if "killed" in r[1]]
     dead = [r[0] for r in rows if "killed" not in r[1]]
-    untested = [r[0] for r in sharp if r[1]["mutants"] == 0]
-    tested = [r for r in sharp if r[1]["mutants"] > 0]
+    untested = [r[0] for r in sharp if r[1]["mutant_spots"] == 0]
+    tested = [r for r in sharp if r[1]["mutant_spots"] > 0]
+    sampled = [r[0] for r in tested if not r[1]["exhaustive"]]
+    if sampled:
+        print(f"\n{len(sampled)}/{len(tested)} problems were MUTATED BY SAMPLE, not exhaustively: a "
+              f"clean line there means no SAMPLED mutant was accepted, which is a weaker claim than "
+              f"no mutant was. Raise --mutants (0 = all) before believing one: "
+              f"{', '.join(sampled)}")
     weak = [r for r in sharp if r[1]["genuine"] > args.max_genuine]
     proven = [r for r in sharp if r[1]["genuine"] - r[1]["genuine_undeclared"] > args.max_genuine]
     if untested:
@@ -1400,6 +1428,11 @@ def suite_audit(args):
         # "audited" is not the same as "measured": a reference with no mutation target contributes
         # no evidence, and treating it as a pass is how four problems sat untested for three audits
         untested_no_mutants=untested, tested=[r[0] for r in tested],
+        # whether every mutant of every reference was run. When this is false the report is a sample
+        # and the word for it is "sample", printed as well as stored
+        exhaustive=all(s["exhaustive"] for _r, s, _c in sharp),
+        mutants_total=sum(s["mutant_spots"] for _r, s, _c in sharp),
+        mutants_run=sum(s["mutants"] for _r, s, _c in sharp),
         proven_weak=[r[0] for r in proven],
         # NOTE `weak` counts every divergence, including on inputs with no declared domain,
         # because that is what the authoring gate has always used: a freshly authored problem
@@ -1409,7 +1442,8 @@ def suite_audit(args):
         per_problem={i: dict(asserts=s["asserts"], killed=s["killed"], genuine=s["genuine"],
                              genuine_in_domain=s["genuine"] - s["genuine_undeclared"],
                              equiv=s["equiv"], silent=s["silent"], alt=s["alt"],
-                             mutants=s["mutants"], verifier=i in CHECKERS)
+                             mutants=s["mutants"], mutant_spots=s["mutant_spots"],
+                             exhaustive=s["exhaustive"], verifier=i in CHECKERS)
                              for i, s, _ in sharp},
         # divergences that the problem's own checker accepted: correct alternative answers the
         # equality-based audit used to count as holes. Reported, never counted as weakness.
@@ -1776,7 +1810,10 @@ def main():
                          "reference, so 10 problems in one reply overflows 8k and the "
                          "truncated tail silently becomes fewer candidates")
     ap.add_argument("--min-tests", type=int, default=6)
-    ap.add_argument("--mutants", type=int, default=40)
+    ap.add_argument("--mutants", type=int, default=0,
+                    help="mutants to run per reference; 0 (default) runs EVERY spot, so a clean "
+                         "verdict is exact rather than sampled. Name a number only to iterate "
+                         "quickly, and expect the report to say SAMPLED.")
     ap.add_argument("--max-genuine", type=int, default=0,
                     help="how many proven-wrong programs a suite may still accept")
     ap.add_argument("--max-sim", type=float, default=0.55)
