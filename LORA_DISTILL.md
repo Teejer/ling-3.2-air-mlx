@@ -474,18 +474,31 @@ on exactly one NVMe.
    plus a test-run can convert, with no weights touched.
 4. **External transfer check** (HumanEval+/MBPP+ or repo-level tasks). Nothing measured so
    far proves the gain generalises outside our own katas.
-5. **Re-publish the adapter card with the suite fingerprint.** The hub card says 92/104,
-   which was true under the pre-sharpening tests and will not reproduce; the new result JSONs
-   carry `sharpening.sha256`, so the next card should quote it.
-6. **Write the missing input domains, and make authoring produce them.** `DOMAIN` covers 19
-   problems; the other 51 audited ones cannot be sharpened at all, because there is no written
-   contract an assert can be checked against. `references.py` has the same shape at 70/104 — the
-   other 34 have never been sharpness-tested in either direction. Concretely: add those 34
-   references, re-audit all 104, and have `--author` carry a `domain` predicate in the candidate
-   JSON so a new problem ships with the contract its asserts will be judged against. Without
-   that, every round-5 problem arrives unsharpenable and its audit `genuine` count is a review
-   flag rather than a specification.
-7. **Standing queue**: best-of-n ranked by the executor; retire the `-r1` adapter; re-run the
+5. **Re-publish the adapter card with the suite fingerprint.** The hub card says 92/104, which
+   was true under the pre-sharpening tests and will not reproduce: the layer has been regenerated
+   twice since (`cc0c478129d0`, then `a2b9c4267029`). The result JSONs carry `sharpening`, so the
+   card should quote the fingerprint and the score measured **under it** — a number without its
+   suite is not reproducible, which is the whole finding of this section.
+6. **Write the remaining input domains, and make authoring produce them.** Half done: `DOMAIN`
+   went 19 → 36 predicates and the reference lookup now reaches **101 of 104** (it reported 70), so
+   `--suite-audit` covers nearly the whole suite and `--check-refs` proves the assembly before it
+   runs. Still open: **65 audited problems have no written input contract**, so a hole in one of
+   them can be flagged but never closed; and `lru`, `min_stack`, `running_median` are class-shaped,
+   which the probe model (`f(*args)`) cannot exercise at all — one of them is inside the frozen
+   twelve, so the sharpness of `running_median` is *unknown*, not good. Closing that means letting a
+   probe be a method sequence (`add(1); add(2); median()`) instead of a call. Concretely next: have
+   `--author` ship a `domain` predicate with each candidate, so a round-5 problem arrives
+   sharpenable rather than generating a review flag nobody can adjudicate afterwards.
+7. **Sharpen the eight `ANY_GOLD` problems with verifiers, not gold.** For `bipartition_coloring`,
+   `lcs_string`, `eulerian_trail`, `directed_euler_walk`, `knapsack_reconstruct`, `course_order`,
+   `anagrams`, `palindrome_sub` the prose accepts several answers, so equality against one reference
+   is structurally unfair (item 12) — and on those items a PASS today means "matched *an* answer",
+   not "was right". Each needs a ~10-line checker (`valid_coloring(c, n, edges)`,
+   `is_trail(result, edges)`, `len(result) == len(lcs_of(a, b))`); the audit's mutants then have to
+   **fail the checker** rather than differ from a reference, and `run_eval` runs the checker in place
+   of the assert. That converts eight soft items into real ones without inventing a canonical
+   answer, and it is the last structural change the instrument needs before round 5.
+8. **Standing queue**: best-of-n ranked by the executor; retire the `-r1` adapter; re-run the
    Qwen control on the engine path so the teacher/student rows are comparable; and the transfer
    to archpro that is still owed (`scp` to that host drops the connection even though `ssh`
    works, so `MORNING_REPORT.md`'s `scp coding_eval/*.md archpro:~/` has not landed).
