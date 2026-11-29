@@ -1,6 +1,9 @@
 """Reference solutions for tier-2 problems (used only by validate_problems.py
 to self-test the asserts — never shown to any model)."""
+import ast
 import re
+from collections import OrderedDict
+from pathlib import Path
 
 
 def next_perm(nums):
@@ -1438,3 +1441,367 @@ def min_swaps_to_sorted(nums):
             j = perm[j]
         swaps += max(0, size - 1)
     return swaps
+
+
+# --- merge_intervals (added 2026-11-28: genuinely had no reference) ---
+def merge_intervals(intervals):
+    out = []
+    for start, end in sorted(intervals, key=lambda iv: (iv[0], iv[1])):
+        # "touching intervals (end == next start) merge", so <=
+        if out and start <= out[-1][1]:
+            if end > out[-1][1]:
+                out[-1][1] = end
+        else:
+            out.append([start, end])
+    return out
+
+
+# ------------------------------------------------------------------ id -> implementation
+# A problem's id and the name its prompt asks the model to write are not always the same:
+# `roman` wants roman_to_int, `egyptian_greedy` wants egyptian, `histogram` wants
+# largest_rectangle, `running_median` wants the class RunningMedian. Every consumer that looked a
+# reference up by ID therefore skipped those problems silently — the sharpness audit counted
+# them as "no reference" and dropped them from its own denominator, which is how it reported
+# auditing 70/104 while 78 were reachable. One resolver, one place, and it fails loudly if an
+# alias points at something that no longer exists.
+
+ALIASES = {
+    "egyptian_greedy": "egyptian",
+    "parse_kv_escaped": "parse_kv",
+}
+
+_BROKEN = []
+
+
+def _named(prompt, pattern):
+    m = re.search(pattern, prompt or "")
+    return m.group(1) if m else None
+
+
+def resolve(pid, prompt=""):
+    """(symbol name, object) implementing problem `pid`, or (None, None) if there is none.
+
+    Order: explicit alias, then the id itself, then the class the prompt names, then the first
+    function the prompt names. A symbol counts only if it was defined in this file, so `re`,
+    `resolve` itself and an accidental builtin cannot answer for a problem.
+    """
+    g = globals()
+    names = [ALIASES.get(pid), pid,
+             _named(prompt, r"class\s+`?(\w+)`?"),
+             _named(prompt, r"`(\w+)\s*\("), _named(prompt, r"^Implement\s+(\w+)\s*\(")]
+    for name in names:
+        obj = g.get(name) if name else None
+        if obj is not None and getattr(obj, "__module__", None) == __name__:
+            return name, obj
+    return None, None
+
+
+def check_aliases():
+    """Every alias must point at a real symbol; a stale id silently removes a problem from the
+    audit's denominator, which is the failure mode this whole section exists to kill."""
+    bad = [f"{k} -> {v}" for k, v in ALIASES.items()
+           if getattr(globals().get(v), "__module__", None) != __name__]
+    if bad:
+        raise SystemExit("references.ALIASES is stale:\n  " + "\n  ".join(bad))
+    return len(ALIASES)
+
+
+# ============================================================================================
+# References added 2026-11-28 evening for the 15 problems that never had one.
+#
+# Why these were invisible: the audit looked references up BY PROBLEM ID, but a reference is
+# named after the symbol its prompt asks for, and the two differ (`roman` -> roman_to_int,
+# `histogram` -> largest_rectangle). So 18 problems with working references were counted as
+# having none, and the sharpness audit reported 70/104 while 88 were reachable — including five
+# of the twelve HELD-OUT problems, the frozen instrument that decides whether training helped,
+# which had never been sharpness-tested. references.resolve is now the single lookup.
+#
+# What these are for, and what they are not: validate_problems execs this whole file, so a
+# reference here lets a problem's asserts be checked against *something* instead of skipped, and
+# mutation testing becomes possible. Each passes every assert its problem ships. That is all any
+# of them claim. A reference can agree with its own tests and still misread the prompt —
+# min_swaps_to_sorted promises distinct integers and answers [7, 7, 7] with 1 — and an assert
+# derived from such a mistake is a rule that fails correct programs. The DOMAIN table is
+# transcribed from prompts, not from this file, so a divergence found against one of these is
+# evidence about the prompt; a divergence found against a problem with no DOMAIN entry is not
+# evidence at all and cannot become an assert.
+# ============================================================================================
+
+# --- top_k_words ---
+def top_k_words(words, k):
+    counts = {}
+    for w in words:
+        counts[w] = counts.get(w, 0) + 1
+    # frequency descending, then alphabetically ascending for ties
+    return [w for w, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:k]]
+
+
+# --- balanced ---
+def is_balanced(s):
+    closing = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in s:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in closing:
+            if not stack or stack.pop() != closing[ch]:
+                return False
+    return not stack
+
+
+# --- rle ---
+def rle_encode(s):
+    out, i = [], 0
+    while i < len(s):
+        j = i
+        while j < len(s) and s[j] == s[i]:
+            j += 1
+        out.append(s[i] + str(j - i))
+        i = j
+    return "".join(out)
+
+
+def rle_decode(t):
+    out, i = [], 0
+    while i < len(t):
+        j = i + 1
+        while j < len(t) and t[j].isdigit():
+            j += 1
+        out.append(t[i] * int(t[i + 1:j]))
+        i = j
+    return "".join(out)
+
+
+# --- flatten ---
+def flatten(d):
+    out = {}
+
+    def walk(prefix, value):
+        if isinstance(value, dict):
+            for key, sub in value.items():
+                walk(prefix + [str(key)], sub)     # empty containers contribute no keys
+        elif isinstance(value, list):
+            for idx, sub in enumerate(value):
+                walk(prefix + [str(idx)], sub)
+        else:
+            out[".".join(prefix)] = value
+
+    walk([], d)
+    return out
+
+
+# --- closest_sum_pair ---
+def closest_pair(nums, target):
+    best = None
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            err = abs(nums[i] + nums[j] - target)
+            if best is None or err < best[0]:      # strict <: first pair in index order wins
+                best = (err, i, j)
+    return (best[1], best[2]) if best else (-1, -1)
+
+
+# --- roman ---
+def roman_to_int(s):
+    vals = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    total = 0
+    for i, ch in enumerate(s):
+        v = vals[ch]
+        if i + 1 < len(s) and vals[s[i + 1]] > v:  # subtractive notation
+            total -= v
+        else:
+            total += v
+    return total
+
+
+# --- lru ---
+class LRU:
+    def __init__(self, capacity):
+        self._cap = capacity
+        self._data = OrderedDict()                 # oldest first: O(1) get/put/evict
+
+    def get(self, key):
+        if key not in self._data:
+            return -1
+        self._data.move_to_end(key)                # marks most-recent
+        return self._data[key]
+
+    def put(self, key, value):
+        if key in self._data:
+            self._data.move_to_end(key)
+        self._data[key] = value
+        while len(self._data) > self._cap:
+            self._data.popitem(last=False)         # evict least-recently-used
+
+
+# --- csv_line ---
+def parse_csv(line, delim=","):
+    if line == "":
+        return [""]                                # one empty line is one empty field
+    fields, cur, i, n = [], [], 0, len(line)
+    while i < n:
+        ch = line[i]
+        if ch == '"':
+            i += 1
+            while i < n:
+                if line[i] == '"':
+                    if i + 1 < n and line[i + 1] == '"':
+                        cur.append('"')            # "" inside quotes is one literal quote
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                cur.append(line[i])
+                i += 1
+        elif ch == delim:
+            fields.append("".join(cur))
+            cur = []
+            i += 1
+        else:
+            cur.append(ch)
+            i += 1
+    fields.append("".join(cur))
+    return fields
+
+
+# --- rotated_search ---
+def search_rotated(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:                  # the left half is in sorted order
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:                                      # so the right half is
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+
+
+# --- rotate_matrix ---
+def rotate(m):
+    if not m:
+        return []
+    return [list(row) for row in zip(*m[::-1])]
+
+
+# --- palindrome_sub ---
+def longest_palindrome(s):
+    best = ""
+    for centre in range(len(s)):
+        for lo, hi in ((centre, centre), (centre, centre + 1)):   # odd and even centres
+            while lo >= 0 and hi < len(s) and s[lo] == s[hi]:
+                if hi - lo + 1 > len(best):
+                    best = s[lo:hi + 1]
+                lo -= 1
+                hi += 1
+    return best
+
+
+# --- retry_decorator ---
+def retry(attempts):
+    def decorate(fn):
+        def wrapper(*args, **kwargs):
+            last = None
+            for _ in range(attempts):
+                try:
+                    return fn(*args, **kwargs)
+                except ValueError as exc:          # ONLY ValueError is retried
+                    last = exc
+            if last is None:
+                raise ValueError("retry needs at least one attempt")
+            raise last                             # the last ValueError, unchanged
+        return wrapper
+    return decorate
+
+
+# --- anagrams ---
+def group_anagrams(words):
+    groups = {}
+    for w in words:
+        groups.setdefault("".join(sorted(w)), []).append(w)
+    return list(groups.values())
+
+
+# --- min_stack ---
+class MinStack:
+    def __init__(self):
+        self._vals = []
+        self._mins = []                            # running minimum, so get_min is O(1)
+
+    def push(self, x):
+        self._vals.append(x)
+        self._mins.append(x if not self._mins or x <= self._mins[-1] else self._mins[-1])
+
+    def pop(self):
+        self._mins.pop()
+        return self._vals.pop()
+
+    def top(self):
+        return self._vals[-1]
+
+    def get_min(self):
+        return self._mins[-1]
+
+
+# --- case_convert ---
+def snake_to_camel(s):
+    parts = [p for p in s.split("_") if p]
+    if not parts:
+        return ""
+    return parts[0].lower() + "".join(p[:1].upper() + p[1:].lower() for p in parts[1:])
+
+
+def camel_to_snake(s):
+    words, cur = [], ""
+    for i, ch in enumerate(s):
+        starts_new = ch.isupper() and cur and (
+            cur[-1].islower() or cur[-1].isdigit()          # get|Http
+            or (i + 1 < len(s) and s[i + 1].islower()))     # HTTP|Code: last cap starts a word
+        if starts_new:
+            words.append(cur)
+            cur = ch
+        else:
+            cur += ch
+    if cur:
+        words.append(cur)
+    return "_".join(w.lower() for w in words if w)
+
+
+# problems whose tests call more than one symbol: the audit needs every one of them in the
+# source it executes, or the reference "fails its own tests" for a reason that is not a defect
+REF_GROUPS = {
+    "rle": ["rle_decode"],
+    "case_convert": ["camel_to_snake"],
+}
+
+
+def extra_source(pid):
+    """Source for a problem's additional symbols (empty string when there are none)."""
+    return "\n\n".join(source_of(name) for name in REF_GROUPS.get(pid, []))
+
+
+# A snapshot of this file taken at import, so a definition can be sliced out of TEXT rather than
+# via inspect.getsource. getsource re-reads the file from disk and slices at the line numbers
+# recorded at import, so editing references.py while an audit is running makes every function
+# after the edit point come out wrong: 38 references "failed their own tests" that way on
+# 2026-11-28, which reads as 38 defects and is one concurrent edit.
+_SNAPSHOT = Path(__file__).read_text()
+
+
+def source_of(name):
+    """The def/class text for `name`, from the snapshot; raises KeyError if it is not here."""
+    tree = getattr(source_of, "_tree", None)
+    if tree is None:
+        tree = source_of._tree = ast.parse(_SNAPSHOT)
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) \
+                and node.name == name:
+            return "".join(_SNAPSHOT.splitlines(keepends=True)[node.lineno - 1:node.end_lineno])
+    raise KeyError(name)

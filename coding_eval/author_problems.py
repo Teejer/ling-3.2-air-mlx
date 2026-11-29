@@ -107,6 +107,14 @@ def mutants(src, cap, seed=0):
 
 # -------------------------------------------------------------------- probe inputs
 def func_name(c):
+    """The callable a test block exercises for this problem.
+
+    `c["_entry"]` is set by the audit when it resolved the reference through references.resolve
+    (id, class, prompt name, alias — in that order), which is the authoritative answer. The
+    prompt regex is the fallback for candidate problems that have no reference yet.
+    """
+    if c.get("_entry"):
+        return c["_entry"]
     m = re.search(r"`(\w+)\s*\(", c["prompt"])
     return m.group(1) if m else c["id"]
 
@@ -449,6 +457,21 @@ def domain_status(pid, argvals):
     # anything else (NameError, ZeroDivisionError-free...) is a broken entry: let it crash
 
 
+def entry_name(pid):
+    """The symbol references.py implements `pid` with, or the prompt's name if there is none.
+
+    ids and symbol names differ more often than you would think (`roman` -> roman_to_int,
+    `histogram` -> largest_rectangle, `egyptian_greedy` -> egyptian), and a lookup by id alone
+    silently skipped 18 problems in the audit.
+    """
+    prob = next((p for p in PROBLEMS if p["id"] == pid), None)
+    if prob is None:
+        return pid
+    import references as R
+    name, _ = R.resolve(pid, prob.get("prompt", ""))
+    return name or func_name(prob)
+
+
 def check_domains():
     """Every DOMAIN entry must accept its own problem's existing cases.
 
@@ -658,12 +681,27 @@ def suite_audit(args):
 
     import references as R
     pool, rows, proposals, evidence = PROBLEMS, [], {}, {}
+    # references.source_of slices definitions out of a snapshot taken at import: inspect.getsource
+    # re-reads the file, so editing references.py mid-audit shifts every later function and 38 of
+    # them "fail their own tests" at once. That is one concurrent edit wearing 38 defects.
     imports = "\n".join(l for l in Path(__file__).with_name("references.py").read_text()
                           .splitlines() if re.match(r"(import |from )", l))
-    todo = [p for p in pool if callable(getattr(R, p["id"], None))]
-    print(f"suite audit: {len(todo)}/{len(pool)} problems have a reference in references.py\n")
-    for p in todo:
-        c = dict(p, ref=imports + "\n\n" + inspect.getsource(getattr(R, p["id"])))
+    todo = []
+    classes, missing = [], []
+    for p in pool:
+        name, obj = R.resolve(p["id"], p["prompt"])
+        if obj is None:
+            missing.append(p["id"])
+        elif isinstance(obj, type):
+            classes.append(p["id"])      # a class needs `add(); median()`, not f(*args)
+        else:
+            todo.append((p, name, obj))
+    print(f"suite audit: {len(todo)}/{len(pool)} problems have a function reference "
+          f"({len(classes)} class-shaped: {', '.join(classes) or '-'}; "
+          f"{len(missing)} with no reference: {', '.join(missing) or '-'})\n")
+    for p, ref_name, obj in todo:
+        c = dict(p, ref=imports + "\n\n" + R.source_of(ref_name) + "\n" + R.extra_source(p["id"]),
+                 _entry=ref_name)
         reasons, st = audit_one(c, pool, args)
         seen_s, decl_s, ev = [], [], []
         for x in st.get("_proposals", []):
@@ -823,7 +861,8 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             continue
         prob = by[pid]
         have = {a.strip() for a in asserts(prob["tests"])}
-        src = imports + "\n\n" + inspect.getsource(getattr(R, pid))
+        ref_name, _ = R.resolve(pid, prob["prompt"])
+        src = imports + "\n\n" + R.source_of(ref_name) + "\n" + R.extra_source(pid)
         # an evidence row claims two things: this program is wrong, and this assert separates it.
         # An assert that no longer separates is not evidence-backed, whatever else it pins, so
         # the claim is re-checked here rather than trusted from the report.
