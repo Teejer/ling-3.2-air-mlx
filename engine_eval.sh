@@ -46,6 +46,21 @@ done
 curl -sf "http://127.0.0.1:$PORT/v1/models" | grep -q '"loaded":true' \
   || { echo "LOAD_FAIL"; tail -25 "$LOG"; exit 1; }
 
+# What the instrument must look like for a number to be comparable with the ones already on the
+# board. Two hashes, because the harness controls two things a score depends on: the sharpening
+# asserts it ADDS, and the prompts and tests it ALREADY HAS. The second one exists because on
+# 2026-11-28 `render_escaped_template`'s prompt lost its escape character (it read "escape
+# character ''", while the reference and the tests use `~`), which made that problem a
+# guess-one-ASCII-character lottery that every model failed — and the layer hash did not move, so
+# nothing in the results said the problem had changed under them. A 15-minute GPU run on the wrong
+# prompts is worse than no run: it looks like data.
+#
+# Set EXPECT_FINGERPRINT= / EXPECT_SUITE_SHA= to skip a check when you are deliberately cutting a
+# new suite; the gate prints what it saw either way, and a rejected run is parked in
+# results-rejected/ rather than left where the scoreboard would find it.
+EXPECT_FINGERPRINT="${EXPECT_FINGERPRINT-a2b9c4267029}"
+EXPECT_SUITE_SHA="${EXPECT_SUITE_SHA-d7fac3d40a32}"
+
 RUNNER=${RUNNER:-coding_eval/run_eval.py}
 BEFORE=$(ls coding_eval/results/*.json 2>/dev/null | sort)
 ".venv/bin/python" "$RUNNER" --base-url "http://127.0.0.1:$PORT" \
@@ -55,6 +70,31 @@ BEFORE=$(ls coding_eval/results/*.json 2>/dev/null | sort)
 if [ "$RUNNER" = "coding_eval/run_eval.py" ]; then
   LAST=$(ls -t coding_eval/results/*.json | head -1)
   mv "$LAST" "coding_eval/results/$TAG-$(basename "$LAST" | grep -o '[0-9]\{8\}-[0-9]\{6\}').json"
+  LAST="coding_eval/results/$TAG-$(basename "$LAST" | grep -o '[0-9]\{8\}-[0-9]\{6\}').json"
+  # the gate reads the ARTIFACT, not the log: the log nobody opens cannot stop a bad number
+  if ! .venv/bin/python - "$LAST" "$EXPECT_FINGERPRINT" "$EXPECT_SUITE_SHA" <<'PYCHECK'
+import json, sys
+path, want_layer, want_suite = sys.argv[1], sys.argv[2], sys.argv[3]
+d = json.load(open(path))
+sh = d.get("sharpening") or {}
+got_layer, got_suite = sh.get("sha256") or "none", sh.get("suite_sha") or "none"
+print(f"scored under layer[{got_layer}] prompts[{got_suite}]")
+bad = []
+if want_layer and got_layer != want_layer:
+    bad.append(f"sharpening layer {got_layer}, expected {want_layer}")
+if want_suite and got_suite != want_suite:
+    bad.append(f"prompt set {got_suite}, expected {want_suite} (a problem's prompt or tests moved)")
+if bad:
+    print("SUITE GATE: " + "; ".join(bad), file=sys.stderr)
+    sys.exit(1)
+PYCHECK
+  then
+    mkdir -p coding_eval/results-rejected
+    mv "$LAST" coding_eval/results-rejected/
+    echo "SUITE GATE: $LAST parked in results-rejected/ — re-baseline both arms on one suite," >&2
+    echo "           or pass EXPECT_FINGERPRINT= / EXPECT_SUITE_SHA= if this is a deliberate cut." >&2
+    exit 6
+  fi
   echo "ENGINE_EVAL_OK: $(tail -1 "coding_eval/eval-$TAG.log") -> $TAG"
 else
   NEW=$(comm -13 <(echo "$BEFORE") <(ls coding_eval/results/*.json | sort))

@@ -29,7 +29,16 @@ def load(path):
     for r in d["results"]:
         per.setdefault(r["id"], []).append(bool(r["ok"]))
         reps[r["id"]] = reps.get(r["id"], 0) + 1
-    sharp = d.get("sharpening") or {"problems": 0, "asserts": 0, "sha256": "none-recorded"}
+    sharp = d.get("sharpening") or {}
+    # Two fingerprints, because a score depends on two things the harness controls: the asserts it
+    # ADDS (sha256) and the prompts and tests it ALREADY HAS (suite_sha). The second one exists
+    # because `render_escaped_template` had a character missing from its prompt — an escape
+    # character the tests required but the prose never named — and fixing that prompt changes what
+    # one problem measures while leaving the layer hash alone. A run that did not record a field is
+    # "none-recorded", and pairing unrecorded with recorded is refused rather than guessed.
+    sharp = {"problems": sharp.get("problems", 0), "asserts": sharp.get("asserts", 0),
+             "sha256": sharp.get("sha256", "none-recorded"),
+             "suite_sha": sharp.get("suite_sha") or "none-recorded"}
     return dict(name=d.get("tag") or Path(path).stem, path=path, passed=per,
                 sharp=sharp, temperature=d.get("temperature", 0.0),
                 reps=max(reps.values()), n=len(per))
@@ -37,9 +46,10 @@ def load(path):
 
 def label(d):
     s = d["sharp"]
-    layer = "layer UNRECORDED" if s["sha256"] == "none-recorded" else f"suite[{s['sha256']}]"
+    layer = ("layer UNRECORDED" if s["sha256"] == "none-recorded" else f"suite[{s['sha256']}]")
+    layer += f" prompts[{s['suite_sha']}]"
     extra = f" temp {d['temperature']:g}" + (f" reps {d['reps']}" if d["reps"] > 1 else "")
-    return f"{d['name']:22s} {layer:22s}{extra}"
+    return f"{d['name']:22s} {layer:38s}{extra}"
 
 
 def majority(flags):
@@ -69,21 +79,26 @@ def main():
         for d in runs:
             d["passed"] = {i: v for i, v in d["passed"].items() if i in HOLDOUT_IDS}
 
-    print(f"{'pack':22s} {'suite layer':22s}{'':6s}score   robust-pass (all 3)")
+    print(f"{'pack':22s} {'suite layer':38s}{'':6s}score   robust-pass (all 3)")
     for d in runs:
         maj = {i: majority(v) for i, v in d["passed"].items()}
         rob = sum(1 for v in d["passed"].values() if all(v))
         print(f"{label(d)} {sum(maj.values()):3d}/{d['n']:<3d}  {rob}")
 
-    layers = {d["sharp"]["sha256"] for d in runs}
+    # one composite key over BOTH fingerprints: a different layer or a different prompt set are
+    # both reasons the per-item pairs do not mean the same thing
+    layers = {f"{d['sharp']['sha256']}+{d['sharp']['suite_sha']}" for d in runs}
     if len(layers) > 1:
         print("\nREFUSING per-item comparison: these runs were scored under different "
               f"suites {sorted(layers)}.\nRe-baseline both arms, or read only the "
               "aggregate column — and even that is shaky.")
         return
-    if "none-recorded" in layers:
-        print("\nnote: pre-layer runs — the suite has since gained sharpening asserts, so "
-              "these scores sit slightly high against anything newer.")
+    if any("none-recorded" in l for l in layers):
+        print("\nnote: these runs did not record every fingerprint. Treat them as pre-layer "
+              "(the suite has since gained sharpening asserts, so they sit slightly high "
+              "against anything newer) AND as scored against whatever prompts existed then: "
+              "`render_escaped_template`'s prompt was repaired on 2026-11-28, which moves one "
+              "problem for both arms.")
 
     for x in range(len(runs)):
         for y in range(x + 1, len(runs)):

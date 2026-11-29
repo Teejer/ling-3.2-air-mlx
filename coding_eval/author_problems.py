@@ -49,6 +49,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from problems import PROBLEMS  # noqa: E402
 from run_eval import run_tests  # noqa: E402
+# Module level, on purpose. Every user below (`R.resolve`, `R.source_of`) used to carry its own
+# `import references as R`, and when the alias refactor rewrote `emit_extra`'s lookup it missed that
+# the function had none: `--from-report`, the path that REGENERATES the sharpening layer, died with
+# `NameError: name 'R' is not defined` — three generations after it last ran. A code path that
+# nothing runs cannot be protected by a check that only parses, so the import is unconditional and
+# test_author_domains.py runs the emitter end to end.
+import references as R  # noqa: E402
 
 BANNED = re.compile(r"\b(random|time|datetime|requests|urllib|open|input|__import__)\b")
 
@@ -145,11 +152,19 @@ def func_name(c):
     """The callable a test block exercises for this problem.
 
     `c["_entry"]` is set by the audit when it resolved the reference through references.resolve
-    (id, class, prompt name, alias — in that order), which is the authoritative answer. The
-    prompt regex is the fallback for candidate problems that have no reference yet.
+    (id, class, prompt name, alias — in that order), which is the authoritative answer. Ask the
+    same resolver directly when that flag is absent: `--from-report` loads plain PROBLEMS, so
+    relying on the regex left it answering `min_station_refuels` where references.py defines
+    `min_refuels`, the emitted assert raised `NameError`, and the emitter refused its own hole —
+    four problems were uncloseable because the layer generator called the function by the wrong
+    name. Falling back to `c["id"]` is what makes that class of bug invisible: the id is always
+    defined, so the failure looks like a refusal to sharpen rather than a lookup that missed.
     """
     if c.get("_entry"):
         return c["_entry"]
+    name, obj = R.resolve(c["id"], c.get("prompt", ""))
+    if obj is not None:
+        return name
     m = re.search(r"`(\w+)\s*\(", c["prompt"])
     return m.group(1) if m else c["id"]
 
@@ -722,11 +737,17 @@ def gold_policy(pid, stmt, shape=None):
         return False, (f"the prompt accepts any valid answer ({ANY_GOLD[pid]!r}), so this gold "
                        f"is one legal output among several — it needs a verifier assert, or an "
                        f"output the prompt pins (the no-solution answer)")
+    if pid not in DOMAIN:
+        return False, "no DOMAIN entry, so nothing pinned here has a stated input contract"
     verdict = assert_domain_verdict(pid, stmt)
     if verdict is False:
         return False, "its arguments are outside the domain the prompt declares"
     if verdict is None:
-        return False, "no DOMAIN entry, so no probe here has a stated input contract"
+        # a DIFFERENT problem with a different remedy, and conflating them sends the reader to
+        # write a DOMAIN entry that already exists: this branch also fires when the statement
+        # contains no readable call to the tested function, which is a bug in the re-checker
+        return False, ("no readable call to the tested function in it, so the declared domain "
+                       "could not be checked (fix the re-checker, do not write a new DOMAIN entry)")
     return True, None
 
 
@@ -1559,7 +1580,21 @@ def emit_extra(proposals, args, prior=None, evidence=None):
         # every line the problem already ships, not only its `assert` lines: a verifier-shaped
         # problem ships `check(bipartition(4, e1), 4, e1)` with no assert in front of it, and a
         # proposal that repeats one of those is a no-op wearing a "closed a hole" label.
-        have = {ln.strip() for ln in prob["tests"].splitlines() if ln.strip()}
+        # compared by SYNTAX, not by text. The shipped test line and the generated one can mean
+        # exactly the same claim and differ as strings — `assert f("('\\'')") is True` written in a
+        # non-raw triple-quoted block keeps one fewer backslash in its VALUE than the `repr()` of the
+        # same input does, and `s in have` then waved a duplicate through as a new hole closed. Two
+        # asserts with equal AST are the same predicate whatever their quoting.
+        have = set()
+        for ln in prob["tests"].splitlines():
+            ln = ln.strip()
+            if not ln:
+                continue
+            have.add(ln)
+            try:
+                have.add(ast.dump(ast.parse(ln)))
+            except SyntaxError:
+                pass
         ref_name, src = reference_source(pid)
         prelude = layer_prelude(pid, prob)      # a checker the problem does not ship itself
         shape_of = {e.get("assert_stmt", "").strip(): e.get("shape", "gold")
@@ -1583,6 +1618,13 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             s = s.strip()
             if not s or s in have or s in seen:
                 continue
+            try:                    # the same claim, spelled differently, is still a duplicate
+                if ast.dump(ast.parse(s)) in have:
+                    refused.append((pid, f"{s[:44]} -> already shipped by the problem itself "
+                                         f"(equal syntax, different quoting)"))
+                    continue
+            except SyntaxError:
+                pass
             seen.add(s)
             ok, why = gold_policy(pid, s, shape_of.get(s, "gold"))
             if not ok:

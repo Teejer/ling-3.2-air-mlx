@@ -92,7 +92,8 @@ def sharpening_fingerprint():
     blob = "".join(f"{k}\n{v}" for k, v in sorted(EXTRA.items())).encode()
     return dict(problems=len(EXTRA),
                 asserts=sum(len(x.strip().splitlines()) for x in EXTRA.values()),
-                sha256=hashlib.sha256(blob).hexdigest()[:12])
+                sha256=hashlib.sha256(blob).hexdigest()[:12],
+                suite_sha=suite_identity(PROBLEMS))
 
 
 def tests_of(prob):
@@ -101,13 +102,68 @@ def tests_of(prob):
     return prob["tests"] if not extra else prob["tests"].rstrip() + "\n" + extra
 
 
+# An empty `\'\'` in prose is either the empty string or a lost character, and the two look
+# identical. `render_escaped_template` was the second kind: its prompt said "A backslash-like
+# escape character \'\' escapes the next single character", because an escaping pass ate the `~`
+# the reference and the tests use. The problem then required guessing one ASCII character out of
+# ~90 — an identical, correct program passes with `~` and fails with `\`, `^`, or `` ` `` — so it
+# had been scoring luck, not coding, for every model ever run on it (the donor and both arms all
+# failed it). The three benign uses are attested below; anything else stops the run.
+EMPTY_LITERAL_OK = {
+    "lcs_string": 1,               # "If there is none, return ''" — the empty string
+    "parse_kv_escaped": 2,         # "maps its key to ''", "has key ''" — the empty string
+    "expand_counted_pattern": 1,   # "empty input returns ''" — the empty string
+}
+# words that only make sense next to a CHARACTER, which is how a lost one announces itself
+_CHAR_AGENT = re.compile(r"\b(escape|escaping|yields|delimiter|separator|quote[d]?|"
+                         r"last character|first character|preceding character)\b", re.I)
+
+
+def prompt_holes(prob, window=48):
+    """Where a prompt quotes an empty character literal: (offset, why) for each.
+
+    Split out of `check_suite` so `author_problems.py` can run the same rule over problems it has
+    not published yet, instead of letting a new prompt with a swallowed character reach the suite.
+    """
+    text = prob["prompt"]
+    out = []
+    for m in re.finditer(r"(?<!')''(?!')", text):
+        around = text[max(0, m.start() - window):m.end() + window]
+        if _CHAR_AGENT.search(around):
+            out.append((m.start(), "quotes an EMPTY character literal where a character is named "
+                                   "as an agent, so the character was lost from the prompt"))
+    allowed = EMPTY_LITERAL_OK.get(prob["id"], 0)
+    extra = len(re.findall(r"(?<!')''(?!')", text)) - len(out)
+    if extra > allowed:
+        out.append((0, f"uses {extra} empty character literals and only {allowed} are attested as "
+                       f"meaning the empty string in EMPTY_LITERAL_OK"))
+    return out
+
+
+def suite_identity(problems):
+    """A hash of what the suite ASKS, so a prompt or test edit cannot hide behind a score.
+
+    The sharpening layer hash covers only the asserts the harness adds. `render_escaped_template`
+    changed its PROMPT on 2026-11-28 — a fix that made one problem answerable — and nothing in the
+    result files would have shown it, so `scoreboard.py` would have paired a run scored on the fair
+    problem with a run scored on the lottery and printed a McNemar p-value for it. Results written
+    before this field exists report it as unrecorded, and the scoreboard refuses to pair
+    unrecorded with recorded: refusing old data is the honest failure mode.
+    """
+    import hashlib
+
+    blob = "".join(f"{p['id']}\0{p['prompt']}\0{p['tests']}\n" for p in problems).encode()
+    return hashlib.sha256(blob).hexdigest()[:12]
+
+
 def check_suite(problems):
-    """Refuse to score if any effective test block fails to COMPILE.
+    """Refuse to score on an instrument that cannot measure what it claims.
 
     A malformed tests_extra.py once turned every appended assert into one physical line
     (`== -1assert ...`), and 7 good solutions were recorded as SyntaxError because the
-    harness execs the tests. A broken instrument must fail loudly, before the GPU work,
-    not silently as model failures.
+    harness execs the tests. A prompt that lost a character makes one problem a coin flip
+    forever. Both are the instrument's bug and must fail loudly, before the GPU work, not
+    silently as model failures.
     """
     bad = []
     for p in problems:
@@ -115,6 +171,8 @@ def check_suite(problems):
             compile(tests_of(p), f"<tests {p['id']}>", "exec")
         except SyntaxError as e:
             bad.append(f"{p['id']}: {e.msg} at line {e.lineno}")
+        for off, why in prompt_holes(p):
+            bad.append(f"{p['id']}: prompt {why}: ...{p['prompt'][max(0, off - 40):off + 12]}...")
     if bad:
         sys.exit("suite is broken, refusing to score:\n  " + "\n  ".join(bad))
 
@@ -212,7 +270,7 @@ def main():
     sharp = sharpening_fingerprint()
     print(f"model: {model}" + (f"  extra: {extra}" if extra else ""))
     print(f"suite: {len(PROBLEMS)} problems, {sharp['asserts']} sharpening asserts over "
-          f"{sharp['problems']} problems [{sharp['sha256']}]")
+          f"{sharp['problems']} problems [{sharp['sha256']}] prompts[{sharp['suite_sha']}]")
 
     probs = PROBLEMS
     if args.tier:
