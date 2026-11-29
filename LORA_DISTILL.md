@@ -433,6 +433,13 @@ hit this because they ran right after an eval that had just read the same files.
        every regeneration costs two re-baselines. From here: collect `DOMAIN` entries and new
        problems, cut **one** suite version per round, re-baseline once. The fingerprints so far, in
        order: the 30-assert generation, `cc0c478129d0` (25 asserts), `a2b9c4267029` (27).
+     - A layer is only half of what a score means, so runs now record **two** hashes: the layer
+       (`sha256`) and `suite_sha`, the prompts and tests themselves — currently
+       `prompts[d7fac3d40a32]`, which moved on 2026-11-28 because `render_escaped_template`'s prompt
+       was repaired (item 19). A prompt edit invalidates both arms' baselines exactly as a layer
+       change does, and it used to be invisible: the scoreboard compared only the layer. Anything
+       written before this field exists reports `prompts[none-recorded]` and refuses to pair with
+       anything newer.
  12. **The domain rule asked about inputs and had nothing to say about answers that are not
      unique.** Widening `DOMAIN` from 19 predicates to 36 (each clause transcribed from a prompt
      and quoted in the table, `--check-domains` verifying all 36 against their own problems'
@@ -526,21 +533,26 @@ hit this because they ran right after an eval that had just read the same files.
      this runner agree with `run_eval` — and then 10 repair turns across the 13 misses converted
      **zero** of them. The breakdown matters more than the null:
 
-     | | n | what it means |
-     |---|---|---|
-     | failed a PUBLIC assert, so honest feedback existed | 7 | the lever had a real chance here and took none of it |
-     | passed every assert the model was allowed to see | 6 | unreachable by feedback at any temperature |
+     Each miss is classified by what the harness actually returned, not by how it feels (`detail ==
+     "ALL_OK"` means the visible half passed, so the loop never ran):
 
-     `roman`, `weighted_interval_schedule`, `render_escaped_template`, `expand_counted_pattern`,
-     `smallest_fixed_digit_sum`, `minimum_max_lateness` are the second group: the by-index split put
-     every discriminating assert in the private half, so there is nothing to show without leaking the
-     answer key. And `decode_nested_repeat` shows what "got feedback" buys at temp 0 — one turn took
-     it from `RUNTIME_ERROR ValueError Unmatched ]` to passing every *visible* assert while still
-     failing the hidden half. Reporting 0 of 13 would have implied a tested, dead lever; the honest
-     statement is 0 of 7 tested, 6 unreachable. `repair_eval.py` now records `full_detail` (why the
-     private half failed — the model never sees it), a per-problem `feedback` flag, and the repair
-     turns' completion tokens, and prints that split, because "0 conversions" and "0 of 7 fixable"
-     are different experiments wearing the same number. The remaining inference-time lever is
+     | | n | problems | what it means |
+     |---|---|---|---|
+     | failed a PUBLIC assert, so honest feedback existed | **6** | `lis_reconstruct` (2 turns), `parse_kv_escaped` (2), `count_domino_tilings` (2), `shortest_threshold_slice` (1), `repeating_decimal` (1), `directed_euler_walk` (1) | the lever had a real chance here and took none of it |
+     | passed every assert the model was allowed to see | **7** | `roman`, `weighted_interval_schedule`, `render_escaped_template`, `expand_counted_pattern`, `smallest_fixed_digit_sum`, `minimum_max_lateness` (0 turns each), `decode_nested_repeat` (1) | unreachable by feedback at any temperature: the by-index split put the discriminating assert in the private half |
+
+     `decode_nested_repeat` sits in that second group and shows what "got feedback" buys at temp 0 —
+     one turn took it from `RUNTIME_ERROR ValueError Unmatched ]` to passing every *visible* assert
+     while still failing the hidden one. Reporting 0 of 13 would have implied a tested, dead lever;
+     the honest statement is **0 of 6 tested, 7 unreachable**.
+
+     Item 19 costs this table one more point: `render_escaped_template`'s miss was never measured on a
+     fair problem, and it is not really "unreachable by feedback" — it was unreachable by the prompt,
+     since the character the tests needed appeared nowhere in the prose. Dropping it, the run tested
+     **6 of 12** fixable-looking misses and converted none. `repair_eval.py` now records `full_detail`
+     (why the private half failed — the model never sees it), a per-problem `feedback` flag, and the
+     repair turns' completion tokens, and prints that split, because "0 conversions" and "0 of 6
+     fixable" are different experiments wearing the same number. The remaining inference-time lever is
      **best-of-n ranked by the executor**, which does not need anything shown to the model.
 
  16. **Mutation has to be exhaustive, and the suite is softer than the sampled report said.**
@@ -587,7 +599,93 @@ hit this because they ran right after an eval that had just read the same files.
      rlimits + interpreter + adapter checksum, so the second arm does not spend 5 GPU-idle minutes
      re-running it.
 
+ 19. **One problem in the instrument asked for a character it never named.** For its whole life,
+     `render_escaped_template`'s prompt has read:
+
+     > A backslash-like escape character `''` escapes the next single character literally (so `''`
+     > yields one `''`, `'{'` yields `'{'`).
+
+     An escaping pass during authoring ate the character, four times over. The reference and the
+     shipped tests use `~`, and exactly one test depends on it — `render("abc~", {})` must raise
+     `ValueError`. Measured directly: one and the same correct program, differing only in which
+     character it treats as the escape, gives
+
+     | escape character | verdict |
+     |---|---|
+     | `~` | **PASS** |
+     | `\` (the natural reading of "backslash-like") | ASSERT_FAIL at `assert r == "err"` |
+     | `^` | ASSERT_FAIL |
+     | `` ` `` | ASSERT_FAIL |
+
+     So the problem has been scoring a one-in-ninety guess since it was written. That is why the
+     donor failed it three times, why both arms failed it, why the untrained control came back
+     `IMPORT_ERROR` on it — and why nobody noticed: `validate_problems.py`, `--check-refs`,
+     `--check-domains` and the mutation audit all check **code against tests**, and the code passes
+     the tests. Nothing in the stack read the prose for whether it said enough to write the code.
+     `''` is also exactly what the legitimate uses look like — three other problems say "empty input
+     returns `''`" and mean the empty string — so the fix had to distinguish the two.
+
+     Four locks, because "read the prompt" is not a check:
+
+     - `run_eval.prompt_holes()` flags an empty character literal sitting next to a word that only
+       makes sense beside a *character* (`escape`, `yields`, `last character`, `separator`, …), and
+       flags any unattested surplus. `EMPTY_LITERAL_OK` attests the three legitimate uses with their
+       reason, so a new prompt cannot ship one until a human says which kind it is.
+     - `check_suite` refuses to score on such a prompt — the run stops before the GPU is touched,
+       instead of recording 103 guesses and one lottery.
+     - `validate_problems.py` runs it over **all 104** prompts (it used to check tier-2+ only), and
+       `author_problems.audit_one` refuses a candidate that carries one.
+     - `test_prompt_holes.py` spells the historical sentence out in the test body, so the test fails
+       if the *detector* rots, which is the failure mode that let the defect walk through every
+       validator it was walked through.
+
+     The repair is prompt-only — tests and reference untouched, so nothing about scoring moved:
+     the prompt now says the escape character is `~` and states `~~` → `~` and `~{` → `{`, which is
+     what the reference does. A solution written from the fixed prompt passes.
+
+     The second half of the fix is that **a prompt edit was invisible to the fingerprints.** The
+     layer hash covers only the asserts the harness *adds*, so this change would have let
+     `scoreboard.py` pair a run scored on the fair problem with a run scored on the lottery and
+     print a McNemar p-value for it. Runs now also record `suite_sha`, a hash of every prompt and
+     test block (`prompts[d7fac3d40a32]` for the repaired 104), the scoreboard refuses when either
+     hash differs and treats *unrecorded* as its own value, and `engine_eval.sh` — which had no gate
+     at all, only a line printed into a log nobody opens — now reads the artifact it just produced
+     and parks a mismatch in `results-rejected/`. Consequence, stated plainly: the 85-vs-91 pair is
+     now `prompts[none-recorded]`, will not pair with anything new, and both arms need re-baselining
+     before any internal number is compared again. One point of that difference was being decided by
+     a coin flip.
+
+ 20. **The sharpness audit read a crashed case-run as a hole in the suite — and a dead reference run
+     as a PASS.** `run_cases` walks the reference or a mutant over every probe in one subprocess
+     under a 5 s CPU and 1 GiB rlimit, tighter than the eval harness's 8 s / 2 GiB. When that process
+     dies it returns a *one-element* list, and `mutate_verdict` scanned it as per-case data: `res[0]`
+     is a crash, `gold[0]` is an answer, so it reported "this mutant disagrees with the reference at
+     probe 0" — and probe 0 is always one of the problem's own shipped cases. Two errors, in
+     opposite directions, from one missing length check:
+
+     | what happened | what it was reported as |
+     |---|---|
+     | the case runner died on a mutant | `genuine`: the suite ACCEPTS a proven-wrong program, `genuine_in_domain` too, plus a proposed assert **restating a test the problem already ships** |
+     | the case runner died on the **reference** | `zip(probes, gold)` yields nothing → every mutant `equiv` → the problem reported **SHARP on zero evidence** |
+
+     The emitter's new AST-based duplicate check is what exposed it: `grid_wall_escape`'s proposed
+     assert came back "already shipped by the problem itself", and chasing that led to a mutant whose
+     only divergence was a runner death. Both directions are fixed by naming the outcome
+     (`NO_EVIDENCE`) and honouring it: such a mutant is `unverifiable` — neither killed nor a hole,
+     counted and printed — and a reference that cannot be walked case by case is a third state,
+     `untestable`, reported as neither sharp nor weak (`dead` no longer swallows it). The verifier
+     pre-flight in `--check-refs` likewise refuses instead of `continue`ing past a failed
+     measurement. `grid_wall_escape` goes from `genuine 3` to `genuine 2, unverifiable 1`, and its
+     proposals no longer contain a restatement.
+
+     Consequence: **every `genuine` count in `suite-sharpness-v5.json` is contaminated** by however
+     many runner deaths each problem had, which is exactly what a v6 exhaustive audit has to measure.
+     The layer cut must come from v6, not v5 — otherwise the sharpening asserts are being authored
+     against holes that were never holes.
+
 ## Round 3 is published, privately
+
+
 
 <https://huggingface.co/teejer/ling-3.2-air-coding-lora-r3> — private until we choose to
 flip it: `python coding_eval/publish_adapter.py --round 3 --visibility public --confirm`.
