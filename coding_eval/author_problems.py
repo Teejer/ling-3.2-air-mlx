@@ -472,6 +472,65 @@ def entry_name(pid):
     return name or func_name(prob)
 
 
+def ref_header():
+    """The import lines of references.py, for a source block assembled from single definitions."""
+    import references as R
+    return "\n".join(l for l in R._SNAPSHOT.splitlines() if re.match(r"(import |from )", l))
+
+
+def reference_source(pid):
+    """The exact source block the audit executes for `pid`, or None if nothing resolves.
+
+    One assembly path, so the audit, the emitter and the pre-flight cannot drift into testing
+    three different things.
+    """
+    import references as R
+    name, obj = R.resolve(pid, next((p["prompt"] for p in PROBLEMS if p["id"] == pid), ""))
+    if obj is None:
+        return None, None
+    return name, ref_header() + "\n\n" + R.source_of(name) + "\n" + R.extra_source(pid)
+
+
+def check_references():
+    """Pre-flight: every problem's own asserts must pass against the reference the audit runs.
+
+    validate_problems.py execs references.py as a single namespace, so it cannot see the lookup
+    the audit performs. A problem whose reference sits under a name the resolver misses is
+    silently unaudited — that gap hid five held-out problems — and a reference assembled without a
+    second symbol it calls fails its own tests for a reason that is not a defect. Both look like
+    properties of the suite and are properties of this file, so they are checked here, by name,
+    before anything is measured.
+    """
+    import tempfile
+
+    import references as R
+    from problems import HOLDOUT_IDS
+    from run_eval import run_tests, tests_of
+
+    R.check_aliases()
+    broken, shapes, missing = [], [], []
+    with tempfile.TemporaryDirectory(dir="/private/tmp/opencode") as wd:
+        for prob in PROBLEMS:
+            name, src = reference_source(prob["id"])
+            if src is None:
+                missing.append(prob["id"])
+                continue
+            if isinstance(R.resolve(prob["id"], prob["prompt"])[1], type):
+                shapes.append(prob["id"])
+            st, detail = run_tests(wd, src, tests_of(prob))
+            if st != "PASS":
+                broken.append(f"{prob['id']} ({name}): {st} {detail[:80]}")
+    if missing or broken:
+        raise SystemExit("references cannot answer for their own problems, refusing to audit:\n  "
+                         + "\n  ".join([f"{m}: no reference under any name" for m in missing] + broken)
+                         + "\n  (add the symbol, an entry in references.ALIASES, or fix the reference)")
+    print(f"references: {len(PROBLEMS) - len(shapes)} function-shaped, {len(shapes)} class-shaped "
+          f"({', '.join(shapes)}) — every problem's own asserts pass against the assembled source")
+    print("  the audit exercises f(*args), so class-shaped problems get no mutants: "
+          f"{', '.join(i for i in shapes if i in HOLDOUT_IDS) or 'none of them held out'}")
+    return len(PROBLEMS)
+
+
 def check_domains():
     """Every DOMAIN entry must accept its own problem's existing cases.
 
@@ -683,14 +742,8 @@ def audit_one(c, pool, args):
 
 def suite_audit(args):
     """Sharpness report for problems.py itself, for every problem that has a reference."""
-    import inspect
-
     import references as R
     pool, rows, proposals, evidence = PROBLEMS, [], {}, {}
-    # references.source_of slices definitions out of a snapshot taken at import: inspect.getsource
-    # re-reads the file, so editing references.py mid-audit shifts every later function and 38 of
-    # them "fail their own tests" at once. That is one concurrent edit wearing 38 defects.
-    imports = "\n".join(l for l in R._SNAPSHOT.splitlines() if re.match(r"(import |from )", l))
     todo = []
     classes, missing = [], []
     for p in pool:
@@ -705,8 +758,7 @@ def suite_audit(args):
           f"({len(classes)} class-shaped: {', '.join(classes) or '-'}; "
           f"{len(missing)} with no reference: {', '.join(missing) or '-'})\n")
     for p, ref_name, obj in todo:
-        c = dict(p, ref=imports + "\n\n" + R.source_of(ref_name) + "\n" + R.extra_source(p["id"]),
-                 _entry=ref_name)
+        c = dict(p, ref=reference_source(p["id"])[1], _entry=ref_name)
         reasons, st = audit_one(c, pool, args)
         seen_s, decl_s, ev = [], [], []
         for x in st.get("_proposals", []):
@@ -836,12 +888,8 @@ def emit_extra(proposals, args, prior=None, evidence=None):
     a mutant to be worth keeping, only to be in-domain and true of the reference. Without this
     the layer would drift every time the probe search happened to miss a mutant.
     """
-    import inspect
-
-    import references as R
     from problems import HOLDOUT_IDS
     by = {p["id"]: p for p in PROBLEMS}
-    imports = "\n".join(l for l in R._SNAPSHOT.splitlines() if re.match(r"(import |from )", l))
     extra, kept, refused = {}, 0, []
     carry = {}
     # union, not just the report's keys: a problem the mutation search happened to find nothing
@@ -865,8 +913,7 @@ def emit_extra(proposals, args, prior=None, evidence=None):
             continue
         prob = by[pid]
         have = {a.strip() for a in asserts(prob["tests"])}
-        ref_name, _ = R.resolve(pid, prob["prompt"])
-        src = imports + "\n\n" + R.source_of(ref_name) + "\n" + R.extra_source(pid)
+        ref_name, src = reference_source(pid)
         # an evidence row claims two things: this program is wrong, and this assert separates it.
         # An assert that no longer separates is not evidence-backed, whatever else it pins, so
         # the claim is re-checked here rather than trusted from the report.
@@ -1091,6 +1138,9 @@ def main():
                          "against the suite as it stands, and count what is still accepted")
     ap.add_argument("--check-domains", action="store_true",
                     help="verify every DOMAIN entry accepts its own problem's shipped cases")
+    ap.add_argument("--check-refs", action="store_true",
+                    help="verify every problem's own asserts pass against the reference this tool "
+                         "assembles for it (the name lookup that hid 18 problems), then exit")
     ap.add_argument("--from-report", metavar="REPORT.json",
                     help="emit the layer from a stored suite-audit report, no mutation search")
     ap.add_argument("--merge-from", default="tests_extra.py",
@@ -1162,9 +1212,14 @@ def main():
         print(f"{check_domains()} DOMAIN entries agree with their own problems' shipped cases")
         return
 
+    if args.check_refs:
+        check_references()
+        return
+
     if args.suite_audit:
         args.allow_known_ids = True          # auditing the suite against itself
         check_domains()                      # a validator that rejects its own suite is a bug
+        check_references()                   # and every reference answers under the name used here
         suite_audit(args)
         return
 
